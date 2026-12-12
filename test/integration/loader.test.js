@@ -21,6 +21,10 @@ const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8',
 const [toolsMajor, toolsMinor, toolsPatch] = require('@deepseek-ai/dsh-tools/package.json').version
   .split('-')[0].split('.').map(Number);
 const batchDispatch = toolsMajor > 0 || toolsMinor > 2 || (toolsMinor === 2 && toolsPatch >= 2);
+// DSH 0.3.0 replaced the executor mount with a root native registry, and removed
+// `ctx.tools.schemas()` in favour of `get()`/`getAll()` on the same service.
+const registryNativeDispatch = toolsMajor > 0 || toolsMinor >= 3;
+const toolNames = ctx => (ctx.tools.schemas ? ctx.tools.schemas() : ctx.tools.getAll()).map(tool => tool.name);
 
 async function load(config = {}) {
   if (process.env.DSH_TEST_VERSION) {
@@ -33,7 +37,13 @@ async function load(config = {}) {
   const loaderFiber = ctx.plugin(Loader);
   await loaderFiber.await();
   const rows = yaml.load(await readFile(new URL('./cordis.yml', import.meta.url), 'utf8'));
-  if (batchDispatch) {
+  if (registryNativeDispatch) {
+    // DSH 0.3.0 `session-projection` injects `sessionData`; dsh-base provides it through the
+    // persisted variant (the plain `dsh-session-data` package has no loader-mountable export).
+    rows.push({ id: 'session-data-persisted', name: '@deepseek-ai/dsh-session-data-persisted' });
+    // The deployment mounts one native root registry; dsh-base ships this provider.
+    rows.push({ id: 'tool-registry-native', name: '@deepseek-ai/dsh-tool-registry-native' });
+  } else if (batchDispatch) {
     // The deployment mounts one executor; dsh-base ships this native provider.
     rows.push({ id: 'tool-executor-native', name: '@deepseek-ai/dsh-tool-executor-native' });
   }
@@ -48,7 +58,7 @@ async function load(config = {}) {
   await ctx.loader.await();
   for (const entry of ctx.loader.entries()) if (entry.fiber) await entry.fiber.await();
   assert.ok(ctx.get('tools'), 'real DSH tools service must be ready');
-  assert.ok(ctx.tools.schemas().some(tool => tool.name === 'ocr_preview'), 'bundle must register tools');
+  assert.ok(toolNames(ctx).includes('ocr_preview'), 'bundle must register tools');
   return ctx;
 }
 
@@ -92,7 +102,7 @@ test('real Loader + DSH sandbox/subprocess + pinned OCR: workspace, range, commi
   const skill = await ctx.skills.get('open-code-review');
   assert.ok(skill.content.includes('ocr_preview'));
   assert.ok(skill.invocation.userInvocable && skill.invocation.modelInvocable);
-  assert.ok(!ctx.tools.schemas().some(tool => tool.name === 'ocr_review'));
+  assert.ok(!toolNames(ctx).includes('ocr_review'));
 
   const workspace = await call(ctx, 'ocr_preview', { repo });
   assert.equal(workspace.mode, 'workspace');
@@ -111,15 +121,15 @@ test('real Loader + DSH sandbox/subprocess + pinned OCR: workspace, range, commi
   assert.equal(git(repo, 'status', '--porcelain'), before, 'review tools must not modify the repository');
 
   await ctx.loader.resolve('open-code-review').fiber.dispose();
-  assert.ok(!ctx.tools.schemas().some(tool => tool.name.startsWith('ocr_')));
+  assert.ok(!toolNames(ctx).some(name => name.startsWith('ocr_')));
   assert.equal(await ctx.skills.get('open-code-review'), undefined);
 });
 
 test('full OCR mode is opt-in and invalid scope becomes a normal tool error', async t => {
   const ctx = await load({ enableManagedReview: true });
   t.after(() => ctx.fiber.dispose());
-  assert.ok(ctx.tools.schemas().some(tool => tool.name === 'ocr_review'));
-  assert.ok(ctx.tools.schemas().some(tool => tool.name === 'ocr_llm_test'));
+  assert.ok(toolNames(ctx).includes('ocr_review'));
+  assert.ok(toolNames(ctx).includes('ocr_llm_test'));
   const result = await dispatch(ctx, { callId: 'invalid', name: 'ocr_preview', args: { repo: root, from: 'a', commit: 'b' }, signal: new AbortController().signal });
   assert.equal(result.isError, true);
   assert.ok(JSON.stringify(result).includes('cannot be combined'));
