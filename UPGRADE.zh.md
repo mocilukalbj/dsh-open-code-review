@@ -1,16 +1,16 @@
 # 更新、兼容与 DSH 接入维护说明
 
 适用项目：[`dsh-open-code-review`](https://github.com/mocilukalbj/dsh-open-code-review)。
-记录日期：2026-12-12。本说明区分**已经验证的行为**和**未来版本的适配方案**；不承诺未经测试的新版本兼容。
+记录日期：2026-12-14。本说明区分**已经验证的行为**和**未来版本的适配方案**；不承诺未经测试的新版本兼容。
 
 ## 1. 当前版本基线
 
 | 层 | 当前基线 | 更新关系 |
 | --- | --- | --- |
-| 本插件 | `0.1.6` | 本次兼容更新版本；发布后同版本 npm 包与 GitHub Release 均可作为更新来源。 |
+| 本插件 | `0.1.7` | 本次兼容更新版本；发布后同版本 npm 包与 GitHub Release 均可作为更新来源。 |
 | Open Code Review | `@alibaba-group/open-code-review@1.12.10` | 精确固定的运行依赖，随插件版本升级。 |
 | OCR 委托协议 | `schema_version: "1"` | `delegate preview` / `delegate rule` 的 JSON 契约。 |
-| DSH | `0.1.7-rc.2` / `0.2.0-rc.2` / `0.2.1-rc.1` / `0.2.1-rc.2` / `0.2.1-rc.5` / `0.2.2-rc.1` / `0.2.2-rc.3` / `0.2.2-rc.5` / `0.3.0-rc.1` | DSH 服务 peers 明确声明九个已验证版本的 `||` 分支。默认开发内核为 `0.3.0-rc.1`（Cordis `4.2.0`、Schemastery `3.20.0`、Loader `1.2.0`）；`0.2.2` 线为 Cordis `4.1.0` / Schemastery `3.19.0` / Loader `1.1.0`；`0.2.2` 之前的内核使用 Cordis `4.0.5` / Schemastery `3.18.5` / Loader `1.0.6`。 |
+| DSH | `0.1.7-rc.2` / `0.2.0-rc.2` / `0.2.1-rc.1` / `0.2.1-rc.2` / `0.2.1-rc.5` / `0.2.2-rc.1` / `0.2.2-rc.3` / `0.2.2-rc.5` / `0.3.0-rc.1` / `0.3.0-rc.2` | DSH 服务 peers 明确声明十个已验证版本的 `||` 分支。默认开发内核为 `0.3.0-rc.2`（Cordis `4.2.0`、Schemastery `3.20.0`、Loader `1.2.0`，与 `0.3.0-rc.1` 相同）；`0.2.2` 线为 Cordis `4.1.0` / Schemastery `3.19.0` / Loader `1.1.0`；`0.2.2` 之前的内核使用 Cordis `4.0.5` / Schemastery `3.18.5` / Loader `1.0.6`。 |
 | Node.js | 22+ | 已验证 Node 22；其他主版本仍需验证。 |
 | 接入方式 | 本地 Host Cordis bundle + 原生工具 + Skill | 使用当前会话模型完成默认审查。 |
 
@@ -37,7 +37,7 @@ profile/package.json 的 dsh.profile.bundles
 - 工具与 Skill 注册在 Host 层。Agent 的工具过滤、preset、Skill 消费插件仍会影响实际可见性；只看到安装记录不等于会话已经能调用。
 - `repo` 默认来自调用会话的工作目录，不是 DSH 服务进程的启动目录。
 - 沙箱、审批、取消、超时和卸载由当前 Host 接口协同处理。升级时不能只验证命令能运行，还要验证这些行为仍然成立。
-- DSH `0.2.2` 起，工具注册与工具派发分离：`ctx.tools` 只做注册表，实际执行由组合挂载的 **executor** 承担（`dsh-base` 在 `0.2.2` 线默认挂载 `@deepseek-ai/dsh-tool-executor-native`，在 `0.3.0-rc.1` 改为挂载根注册表提供者 `@deepseek-ai/dsh-tool-registry-native`，PTC executor 默认关闭）。本插件仍然只注册工具，不需要自己挂 executor 或根注册表；但独立测试组合必须显式挂载对应的派发提供者，否则派发不可用。
+- DSH `0.2.2` 起，工具注册与工具派发分离：`ctx.tools` 只做注册表，实际执行由组合挂载的 **executor** 承担（`dsh-base` 在 `0.2.2` 线默认挂载 `@deepseek-ai/dsh-tool-executor-native`，在 `0.3.0` 线改为挂载根注册表提供者 `@deepseek-ai/dsh-tool-registry-native`，PTC executor 默认关闭）。本插件仍然只注册工具，不需要自己挂 executor 或根注册表；但独立测试组合必须显式挂载对应的派发提供者，否则派发不可用。
 
 参考：[DSH bundle 发布](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/publish.md)、[工具服务](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/tools/README.md)。链接跟随上游主分支，具体实现应与目标内核版本一起核对。
 
@@ -60,16 +60,16 @@ CLI、桌面应用和系统服务可能使用不同的内核、`DSH_HOME` 或 pr
 
 ### 安装指定版本
 
-选择已经发布、兼容当前 DSH 的版本。本次兼容更新使用 **0.1.6**；以后升级时替换为实际目标版本。推荐通过 npm 包安装：
+选择已经发布、兼容当前 DSH 的版本。本次兼容更新使用 **0.1.7**；以后升级时替换为实际目标版本。推荐通过 npm 包安装：
 
 ```sh
-dsh plugin --profile web add dsh-open-code-review@0.1.6 --save-exact --ignore-scripts
+dsh plugin --profile web add dsh-open-code-review@0.1.7 --save-exact --ignore-scripts
 ```
 
 也可从 [Releases](https://github.com/mocilukalbj/dsh-open-code-review/releases) 安装同版本的打包产物：
 
 ```sh
-dsh plugin --profile web add https://github.com/mocilukalbj/dsh-open-code-review/releases/download/v0.1.6/dsh-open-code-review.tgz --ignore-scripts
+dsh plugin --profile web add https://github.com/mocilukalbj/dsh-open-code-review/releases/download/v0.1.7/dsh-open-code-review.tgz --ignore-scripts
 ```
 
 手动使用 Release 升级时推荐带版本的 URL。`releases/latest/download/dsh-open-code-review.tgz` 便于首次安装和市场展示，但固定 URL 的缓存及解析行为不适合作为“这次一定更新了”的证据。安装后核对插件版本、OCR 依赖版本及运行状态。
@@ -87,7 +87,7 @@ dsh plugin --profile web add https://github.com/mocilukalbj/dsh-open-code-review
 已核对的 dsh-market `1.66.6` 会对 Release tarball 安装查询 npm 的 `latest`。现有 Release 安装若与 npm `latest` 同版本，不会触发“有新版本”，也不会自动改写 profile 的安装来源。需要立即改用 npm 更新链时，先等运行中的 Agent 结束，再在**实际使用的 profile**执行：
 
 ```sh
-dsh plugin --profile web add dsh-open-code-review@0.1.6 --save-exact --ignore-scripts
+dsh plugin --profile web add dsh-open-code-review@0.1.7 --save-exact --ignore-scripts
 ```
 
 随后检查 profile `package.json` 的 `dependencies.dsh-open-code-review` 已从 GitHub URL 切换为 npm 版本，并核对锁文件、已安装版本及工具状态；按 Host 提示重载或重启，新建会话验证。未来 npm `latest` 高于已装版本时，市场才能提示更新；实际安装仍取决于 Host 的包脚本策略。Market Update API v1 复用同一更新流程，不能靠插件元数据让 Release URL 按 GitHub Release 自动跟踪。
@@ -133,7 +133,7 @@ dsh plugin --profile web add dsh-open-code-review@0.1.6 --save-exact --ignore-sc
 
 上游：[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)、[插件开发文档](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/index.md)。
 
-**先验证新内核，再更新日常环境。**当前 DSH 服务 peers 为 `0.1.7-rc.2 || 0.2.0-rc.2 || 0.2.1-rc.1 || 0.2.1-rc.2 || 0.2.1-rc.5 || 0.2.2-rc.1 || 0.2.2-rc.3 || 0.2.2-rc.5 || 0.3.0-rc.1`。`engines.dsh` 写得更宽不代表新内核已兼容：DSH 的插件准入检查会读取对应服务的 peer 声明。`optional` peer 也不代表可以忽略 Host 的版本准入检查。
+**先验证新内核，再更新日常环境。**当前 DSH 服务 peers 为 `0.1.7-rc.2 || 0.2.0-rc.2 || 0.2.1-rc.1 || 0.2.1-rc.2 || 0.2.1-rc.5 || 0.2.2-rc.1 || 0.2.2-rc.3 || 0.2.2-rc.5 || 0.3.0-rc.1 || 0.3.0-rc.2`。`engines.dsh` 写得更宽不代表新内核已兼容：DSH 的插件准入检查会读取对应服务的 peer 声明。`optional` peer 也不代表可以忽略 Host 的版本准入检查。
 
 | 接口边界 | 必须验证的契约 |
 | --- | --- |
@@ -155,7 +155,7 @@ dsh plugin --profile web add dsh-open-code-review@0.1.6 --save-exact --ignore-sc
 5. 按上表调整代码和必要的测试，再做完整 Host 启动、会话可见性、预览/规则、取消、超时、卸载、沙箱拒绝和旧版本回归验证。
 6. 只把实际验证过的组合写入兼容表并发布新插件。跨 DSH 大版本的破坏性适配，应保留旧版本可安装，而不是覆盖原 Release 资产。
 
-插件 `0.1.6` 已针对 DSH `0.3.0-rc.1` 适配，保留 `0.1.7-rc.2` / `0.2.0-rc.2` / `0.2.1-rc.1` / `0.2.1-rc.2` / `0.2.1-rc.5` / `0.2.2-rc.1` / `0.2.2-rc.3` / `0.2.2-rc.5` 支持；不承诺整个 `0.3` 系列、`0.2.3-alpha.*` 或 `0.3.0-alpha.*` 自动兼容。不要把 `allow-version`、强制安装或关闭沙箱当作兼容性修复；它们不能改变真实的接口契约。
+插件 `0.1.7` 已针对 DSH `0.3.0-rc.2` 适配，保留 `0.1.7-rc.2` / `0.2.0-rc.2` / `0.2.1-rc.1` / `0.2.1-rc.2` / `0.2.1-rc.5` / `0.2.2-rc.1` / `0.2.2-rc.3` / `0.2.2-rc.5` / `0.3.0-rc.1` 支持；不承诺 `0.3.0` 线后续 rc、`0.2.3-alpha.*` 或 `0.3.0-alpha.*` 自动兼容（`engines.dsh` 精确列表不自动包含同线新 rc）。不要把 `allow-version`、强制安装或关闭沙箱当作兼容性修复；它们不能改变真实的接口契约。
 
 ### 0.2.0-rc.2 兼容更新记录（2026-09-30）
 
@@ -206,6 +206,13 @@ dsh plugin --profile web add dsh-open-code-review@0.1.6 --save-exact --ignore-sc
 - Cordis `4.1.0 → 4.2.0`、Schemastery `3.19.0 → 3.20.0`、Loader `1.1.0 → 1.2.0`：peer 放宽为 `~4.0.4 || ~4.1.0 || ~4.2.0` 与 `~3.18.4 || ~3.19.0 || ~3.20.0`。
 - `0.1.6` 将 `engines.dsh`、五项 DSH peers 与 `scripts/select-test-host.js` 扩展至九个版本，默认开发依赖与 `package-lock.json` 升至 `0.3.0-rc.1`（OCR 仍固定为 `1.12.10`）；CI 矩阵扩展为九个 DSH 内核 × Linux / macOS / Windows 的二十七种组合，`npm ci` 默认内核改为 `0.3.0-rc.1`。
 - 本地 Linux x64（Node `v24.24.0`）实测：`0.3.0-rc.1`（默认开发线，锁文件全新安装）与隔离目录中的 `0.2.2-rc.5` 均通过 `npm run check`、单元 20/20 与集成 3/3（真实沙箱子进程、打包的原生 OCR、错误结果语义、卸载时终止并 join 子进程）；在隔离 `DSH_HOME` 中用真实 `0.3.0-rc.1` CLI 安装打包产物、`--dump-config` 合成 bundle 行并卸载，行为与此前一致。范围与限制见 [VALIDATION.md](VALIDATION.md)。发布状态：`0.1.6` 尚未发布到 npm/GitHub Release。
+
+### 0.3.0-rc.2 兼容更新记录（2026-12-14，插件 0.1.7）
+
+- 本机运行内核已更新到 `0.3.0-rc.2`（npm `next`；`latest` 现为 `0.3.0-rc.1`）。`0.3.0-rc.2` 与 `0.3.0-rc.1` 同属 `0.3.0` 线，Node 要求不变（`^24.22.3 || >=26.13.1`）。用 `0.3.0-rc.2` 的 `evaluatePluginCompatibility()` 复测，`0.1.7` 清单对十个已声明版本全部放行，对 `0.3.0-alpha.1` 与 `0.2.3-alpha.2` 以未满足的 `engines.dsh` 拒绝；`0.1.6` 清单因精确列表未声明 `0.3.0-rc.2` 会被新内核跳过，这正是需要 `0.1.7` 的原因。
+- 插件实际使用的接口逐项对比 `0.3.0-rc.1` 与 `0.3.0-rc.2` 的 npm 包类型声明：`defineTool` 选项（per-property `required: true`、输出 `render`、`isConcurrencySafe`）、`execute(args, exec)` 字段，沙箱 escalation 与 `confine` 结果字段，`subprocess.spawn` 的 spec 与 handle（`done`、`collected` 的 `lossy`、`terminate()`、`waitForExit()`），`ctx.skills.register()` 与 `source: 'bundled'`，`sandboxPolicy.resolve({ session })`，Schemastery `Schema` 均保持一致；`0.3.0-rc.2` 的基础库仍是 Schemastery `~3.20.0`、Cordis `~4.2.0`，Loader 仍为 `1.2.0`。因此 `lib/`、`skills/`、`cordis.patch.yml` 未改，Cordis / Schemastery peer 范围也不需要再放宽。
+- `0.1.7` 将 `engines.dsh`、五项 DSH peers 与 `scripts/select-test-host.js` 扩展至十个版本，新增 `0.3.0-rc.2` 世代（基础库三件套与挂载依赖与 `0.3.0-rc.1` 世代相同，仅版本号不同），默认开发依赖与 `package-lock.json` 升至 `0.3.0-rc.2`（OCR 仍固定为 `1.12.10`）；CI 矩阵扩展为十个 DSH 内核 × Linux / macOS / Windows 的三十种组合，`npm ci` 默认内核改为 `0.3.0-rc.2`。
+- 本地 Linux x64（Node `v24.24.0`）实测：`0.3.0-rc.2`（默认开发线，锁文件全新安装）与隔离目录中的 `0.3.0-rc.1` 均通过 `npm run check`、单元 20/20 与集成 3/3（真实沙箱子进程、打包的原生 OCR、错误结果语义、卸载时终止并 join 子进程）；在隔离 `DSH_HOME` 中用真实 `0.3.0-rc.2` CLI 安装打包产物、`--dump-config` 合成 bundle 行并卸载，行为与此前一致。范围与限制见 [VALIDATION.md](VALIDATION.md)。发布状态：本记录写入时 `0.1.7` 尚未发布到 npm/GitHub Release。
 
 ## 6. 如果 DSH 的接入方式发生变化
 
