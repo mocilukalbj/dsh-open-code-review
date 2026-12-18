@@ -1,3 +1,88 @@
+# Validation — 0.1.8
+
+Compatibility update on 2026-12-18 for DeepSeek Harness **0.3.0-rc.4**
+(npm `next`; `@deepseek-ai/dsh` `latest` is also **0.3.0-rc.4**), while
+keeping **0.1.7-rc.2**, **0.2.0-rc.2**, **0.2.1-rc.1**, **0.2.1-rc.2**,
+**0.2.1-rc.5**, **0.2.2-rc.1**, **0.2.2-rc.3**, **0.2.2-rc.5**,
+**0.3.0-rc.1** and **0.3.0-rc.2** as explicitly admitted hosts. OCR stays
+pinned at **1.12.10**; `0.3.0-alpha.1` and `0.2.3-alpha.2` are not claimed.
+`lib/`, `skills/` and `cordis.patch.yml` are unchanged: every DSH surface
+this plugin uses kept its shape between 0.3.0-rc.2 and 0.3.0-rc.4. The
+changes are the admitted-host list, development host line, lockfile, CI
+matrix and documentation.
+
+## Compatibility findings
+
+- Calling `evaluatePluginCompatibility()` from the local `0.3.0-rc.4`
+  `dsh-app-boot` admits the 0.1.8 manifest on all eleven declared runtimes
+  (returns `undefined` for each) and rejects `0.3.0-alpha.1` and
+  `0.2.3-alpha.2` with unmet `engines.dsh`. The 0.1.7 manifest would be
+  skipped by a 0.3.0-rc.4 kernel because the exact `engines.dsh` list does
+  not include `0.3.0-rc.4`; same-line rc bumps still need a declaration bump.
+- Type declarations and implementations compared between the published
+  `0.3.0-rc.2` and `0.3.0-rc.4` packages for every API this plugin touches:
+  `defineTool` options (per-property `required: true`, output
+  `schema`/`render`, `isConcurrencySafe`), `execute(args, exec)` with
+  `exec.agent` (including `session.header.cwd`), `callId`, `name`,
+  `signal`; sandbox escalation (`approveEscalation`,
+  `validateEscalationArgs`, `classifyRunnerFailure`, `matchesSignature`),
+  `confine(argv, policy, signal?)` and its result fields,
+  `sandboxPolicy.resolve({ session })`; subprocess `spawn` spec and
+  handle (`done`, `collected.*.readFrom` lossy flag, `terminate()`,
+  `waitForExit()`); `ctx.skills.register()` registration shape (including
+  `source: 'bundled'`); Schemastery `Schema` builders. The five DSH
+  packages are identical between rc.2 and rc.4 except for `package.json`
+  version and dependency ranges, so no `lib/` change was needed.
+- 0.3.0-rc.4 bumps the base libraries by patch level from 0.3.0-rc.2:
+  Schemastery `~3.20.1`, Cordis `~4.2.1`, Cordis Loader `1.2.1`. The
+  `select-test-host.js` profile for 0.3.0-rc.4 therefore differs from the
+  0.3.0-rc.2 profile in the base-library trio and DSH package versions
+  (root registry and session-data-persisted mounts carry over unchanged).
+  The Cordis / Schemastery peer ranges (`~4.2.0`, `~3.20.0`) already admit
+  these patch bumps and are unchanged.
+
+## Verification
+
+- Local Linux x86-64, Node v24.24.0; running kernel/CLI updated to
+  `0.3.0-rc.4` for the smoke test below.
+- Default host `0.3.0-rc.4` via regenerated `package-lock.json` and a fresh
+  `npm install --ignore-scripts`: `npm run check` passed (11 verified DSH
+  hosts); all 20 unit tests passed; all 3 integration tests passed under
+  `DSH_TEST_VERSION=0.3.0-rc.4`.
+- Scratch checkout selected via `scripts/select-test-host.js` for
+  **0.3.0-rc.2**: passed `npm run check`, 20/20 unit tests and 3/3
+  integration tests while asserting `DSH_TEST_VERSION=0.3.0-rc.2`.
+- `npm pack --ignore-scripts`: 10 production files, 23.6 kB packaged size,
+  no build step.
+- Isolated `DSH_HOME` smoke test with the real `0.3.0-rc.4` CLI
+  (`dsh plugin --profile ocr-smoke add <tarball> --save-exact --ignore-scripts`):
+  installed `dsh-open-code-review@0.1.8`, added the bundle row, resolved
+  `@alibaba-group/ocr-linux-x64/bin/opencodereview` inside the profile, and
+  `--dump-config` included the `open-code-review` bundle.
+  `dsh plugin --profile ocr-smoke remove dsh-open-code-review` removed the
+  dependency and bundle row, and `--dump-config` then contained no
+  `open-code-review` reference.
+
+## Limits
+
+- The other nine admitted hosts (**0.1.7-rc.2**, **0.2.0-rc.2**,
+  **0.2.1-rc.1**, **0.2.1-rc.2**, **0.2.1-rc.5**, **0.2.2-rc.1**,
+  **0.2.2-rc.3**, **0.2.2-rc.5**, **0.3.0-rc.1**) were not re-run locally in
+  this cycle; the eleven-kernel × Linux/macOS/Windows CI matrix covers
+  them and has not yet run on GitHub at the time of writing.
+- Local integration runs used Node 24 on Linux; macOS Seatbelt and Windows
+  ACL confinement and the Node 22 CI environment are CI-only in this cycle.
+  Unit tests also passed under a local Node 22.
+- Tools were exercised through the native root registry only; PTC
+  (`run_code`) tool presentation was not exercised.
+- No live LLM request or OCR-managed model endpoint was exercised, and
+  `0.3.0-alpha.*` / `0.2.3-alpha.*` are outside the supported range.
+- The local user's real DSH profile (`web`) was not mutated, and nothing
+  was published to npm at the time of writing; `0.1.8` is unpublished at
+  the time of writing.
+
+---
+
 # Validation — 0.1.7
 
 Compatibility update on 2026-12-14 for DeepSeek Harness **0.3.0-rc.2**

@@ -19,6 +19,7 @@ const profiles = {
   '0.2.2-rc.5': { cordis: '4.1.0', schemastery: '3.19.0', loader: '1.1.0', executor: '0.2.2-rc.5' },
   '0.3.0-rc.1': { cordis: '4.2.0', schemastery: '3.20.0', loader: '1.2.0', executor: null, registryNative: '0.3.0-rc.1', sessionDataPersisted: '0.3.0-rc.1' },
   '0.3.0-rc.2': { cordis: '4.2.0', schemastery: '3.20.0', loader: '1.2.0', executor: null, registryNative: '0.3.0-rc.2', sessionDataPersisted: '0.3.0-rc.2' },
+  '0.3.0-rc.4': { cordis: '4.2.1', schemastery: '3.20.1', loader: '1.2.1', executor: null, registryNative: '0.3.0-rc.4', sessionDataPersisted: '0.3.0-rc.4' },
 };
 
 assert.ok(Object.hasOwn(profiles, version), 'Select a supported test host.');

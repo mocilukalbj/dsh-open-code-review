@@ -15,7 +15,7 @@ Alibaba Open Code Review selects the changed files and resolves the rules — yo
 English · **[简体中文](README.zh.md)**
 
 ```sh
-dsh plugin --profile web add dsh-open-code-review@0.1.7 --save-exact --ignore-scripts
+dsh plugin --profile web add dsh-open-code-review@0.1.8 --save-exact --ignore-scripts
 ```
 
 </div>
@@ -49,7 +49,7 @@ the endpoint you configure in OCR.
 - ✅ **Sandboxed by design** — DSH managed subprocess; wider access only through per-call approval; any refusal fails closed.
 - ✅ **Clean lifecycle** — cancellation, timeout, and plugin unload stop and join the owned process range.
 - ✅ **Pinned and offline-safe** — OCR 1.12.10 ships with the plugin; no download or update check at review time.
-- ✅ **Ten verified hosts** — DSH 0.1.7-rc.2 through 0.3.0-rc.2, exercised by an integration suite that loads real DSH services.
+- ✅ **Eleven verified hosts** — DSH 0.1.7-rc.2 through 0.3.0-rc.4, exercised by an integration suite that loads real DSH services.
 
 ## How it works
 
@@ -72,13 +72,13 @@ coverage checklist so nothing is silently skipped.
 **1. Install** into the profile you actually run:
 
 ```sh
-dsh plugin --profile web add dsh-open-code-review@0.1.7 --save-exact --ignore-scripts
+dsh plugin --profile web add dsh-open-code-review@0.1.8 --save-exact --ignore-scripts
 ```
 
 The matching GitHub Release tarball is an alternative:
 
 ```sh
-dsh plugin --profile web add https://github.com/mocilukalbj/dsh-open-code-review/releases/download/v0.1.7/dsh-open-code-review.tgz --ignore-scripts
+dsh plugin --profile web add https://github.com/mocilukalbj/dsh-open-code-review/releases/download/v0.1.8/dsh-open-code-review.tgz --ignore-scripts
 ```
 
 For a local checkout:
@@ -156,14 +156,15 @@ Managed mode adds the other two and is off unless `enableManagedReview: true`.
 | `0.2.2-rc.3` | ✅ Verified — local Linux integration tests and real `0.2.2-rc.3` CLI install/removal smoke test; CI matrix covers macOS/Windows |
 | `0.2.2-rc.5` | ✅ Verified — real Linux integration tests (previous default lockfile host, re-run in an auxiliary checkout for 0.1.6); CI matrix covers macOS/Windows |
 | `0.3.0-rc.1` | ✅ Verified — real Linux integration tests (previous default lockfile host, re-run in an auxiliary checkout for 0.1.7); CI matrix covers macOS/Windows |
-| `0.3.0-rc.2` | ✅ Verified — real Linux integration tests (default lockfile host, dispatch through the native root registry) and real `0.3.0-rc.2` CLI install/removal smoke test; CI matrix covers macOS/Windows |
+| `0.3.0-rc.2` | ✅ Verified — real Linux integration tests (previous default lockfile host, re-run in an auxiliary checkout for 0.1.8); CI matrix covers macOS/Windows |
+| `0.3.0-rc.4` | ✅ Verified — real Linux integration tests (default lockfile host, dispatch through the native root registry) and real `0.3.0-rc.4` CLI install/removal smoke test; CI matrix covers macOS/Windows |
 | anything else | Not claimed. Check `engines.dsh`; DSH may refuse to load the bundle. |
 
 Plugin **0.1.3** (a GitHub Release draft that was never published to npm) added
 admission for 0.2.1-rc.5, **0.1.4** added 0.2.2-rc.1 (where DSH moved tool
 dispatch into an executor mounted by the composition), and **0.1.5** adds
 0.2.2-rc.3 and 0.2.2-rc.5, while **0.1.6** adds 0.3.0-rc.1 (where `dsh-base`
-mounts the native root registry instead of the executor) and **0.1.7** adds 0.3.0-rc.2. The plugin's own API usage is unchanged and `dsh-base`
+mounts the native root registry instead of the executor), **0.1.7** adds 0.3.0-rc.2 and **0.1.8** adds 0.3.0-rc.4. The plugin's own API usage is unchanged and `dsh-base`
 already mounts that provider, so the tools stay exactly as exposed before. See
 [UPGRADE.zh.md](UPGRADE.zh.md) for the per-version API notes and
 [VALIDATION.md](VALIDATION.md) for exactly what has run and its limits.
