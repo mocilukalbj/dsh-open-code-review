@@ -124,6 +124,9 @@ jobs:
     needs: verify
     strategy:
       fail-fast: false
+      # Cap concurrency so macOS jobs do not all queue for scarce arm64 runners at
+      # once; unacquired queued jobs get cancelled by GitHub after ~50 minutes.
+      max-parallel: 6
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
         dsh: ['0.1.7-rc.2', '0.2.0-rc.2', '0.2.1-rc.1', '0.2.1-rc.2', '0.2.1-rc.5', '0.2.2-rc.1', '0.2.2-rc.3', '0.2.2-rc.5', '0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.4']
@@ -189,8 +192,10 @@ jobs:
           import { createHash } from 'node:crypto';
           const integrity = 'sha512-' + createHash('sha512').update(readFileSync('dist/dsh-open-code-review.tgz')).digest('base64');
           const url = `https://registry.npmjs.org/dsh-open-code-review/${encodeURIComponent(process.env.RELEASE_VERSION)}`;
-          for (let attempt = 0; attempt < 12; attempt++) {
-            const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+          // npm can take a few minutes to expose a new version (observed ~2 minutes);
+          // the previous 12 x 5s window expired before publication became visible.
+          for (let attempt = 0; attempt < 36; attempt++) {
+            const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
             if (response.ok) {
               const metadata = await response.json();
               if (metadata.dist?.integrity !== integrity) throw new Error('Published npm archive differs from the GitHub Release.');
@@ -198,7 +203,7 @@ jobs:
               process.exit(0);
             }
             if (response.status !== 404) throw new Error(`npm verification failed: HTTP ${response.status}`);
-            await new Promise(resolve => setTimeout(resolve, 5000));
+            await new Promise(resolve => setTimeout(resolve, 10000));
           }
           throw new Error('npm did not expose the published version within the verification window.');
           JS
