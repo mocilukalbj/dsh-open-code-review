@@ -15,7 +15,7 @@
 **[English](README.md)** · 简体中文
 
 ```sh
-dsh plugin --profile web add dsh-open-code-review@0.1.8 --save-exact --ignore-scripts
+dsh plugin --profile web add dsh-open-code-review@0.1.9 --save-exact --ignore-scripts
 ```
 
 </div>
@@ -45,7 +45,7 @@ dsh plugin --profile web add dsh-open-code-review@0.1.8 --save-exact --ignore-sc
 - ✅ **默认沙箱化** —— 走 DSH 托管子进程；只有单次审批才能获得更宽权限，拒绝即失败关闭。
 - ✅ **干净的生命周期** —— 取消、超时、插件卸载都会停止并等待所属进程退出。
 - ✅ **版本固定、离线可用** —— 内置 OCR 1.12.10，审查期间不下载、不检查更新。
-- ✅ **十一个已验证内核** —— DSH 0.1.7-rc.2 到 0.3.0-rc.4，由加载真实 DSH 服务的集成测试覆盖。
+- ✅ **十二个已验证内核** —— DSH 0.1.7-rc.2 到 0.3.0-rc.5，由加载真实 DSH 服务的集成测试覆盖。
 
 ## 工作原理
 
@@ -67,13 +67,13 @@ OCR 提供确定性的文件筛选和规则解析，Agent 负责审查。改动�
 **1. 安装**到实际使用的 profile：
 
 ```sh
-dsh plugin --profile web add dsh-open-code-review@0.1.8 --save-exact --ignore-scripts
+dsh plugin --profile web add dsh-open-code-review@0.1.9 --save-exact --ignore-scripts
 ```
 
 也可安装同版本的 GitHub Release 包：
 
 ```sh
-dsh plugin --profile web add https://github.com/mocilukalbj/dsh-open-code-review/releases/download/v0.1.8/dsh-open-code-review.tgz --ignore-scripts
+dsh plugin --profile web add https://github.com/mocilukalbj/dsh-open-code-review/releases/download/v0.1.9/dsh-open-code-review.tgz --ignore-scripts
 ```
 
 本地项目目录同样可以：
@@ -146,10 +146,11 @@ dsh plugin --profile web add /绝对路径/dsh-open-code-review --ignore-scripts
 | `0.2.2-rc.5` | ✅ 已验证 —— 真实 Linux 集成测试（上一默认锁文件内核，0.1.6 在辅助 checkout 中复验）；CI 矩阵覆盖 macOS/Windows |
 | `0.3.0-rc.1` | ✅ 已验证 —— 真实 Linux 集成测试（上一默认锁文件内核，0.1.7 在辅助 checkout 中复验）；CI 矩阵覆盖 macOS/Windows |
 | `0.3.0-rc.2` | ✅ 已验证 —— 真实 Linux 集成测试（上一默认锁文件内核，0.1.8 在辅助 checkout 中复验）；CI 矩阵覆盖 macOS/Windows |
-| `0.3.0-rc.4` | ✅ 已验证 —— 真实 Linux 集成测试（默认锁文件内核，dispatch 经由原生根注册表）与真实 `0.3.0-rc.4` CLI 安装/卸载冒烟验证；CI 矩阵覆盖 macOS/Windows |
+| `0.3.0-rc.4` | ✅ 已验证 —— 真实 Linux 集成测试（上一默认锁文件内核，0.1.9 在辅助 checkout 中复验）；CI 矩阵覆盖 macOS/Windows |
+| `0.3.0-rc.5` | ✅ 已验证 —— 真实 Linux 集成测试（默认锁文件内核，dispatch 经由原生根注册表）与真实 `0.3.0-rc.5` CLI 安装/卸载冒烟验证；CI 矩阵覆盖 macOS/Windows |
 | 其他版本 | 不在承诺范围内。准入由 `engines.dsh` 决定，DSH 可能拒绝加载。 |
 
-插件 **0.1.3**（GitHub 草稿 Release，从未发布到 npm）加入了对 0.2.1-rc.5 的版本准入，**0.1.4** 加入 0.2.2-rc.1（该内核把工具 dispatch 拆给由组合挂载的 executor），**0.1.5** 新增支持 0.2.2-rc.3 与 0.2.2-rc.5，**0.1.6** 新增支持 0.3.0-rc.1（该内核由 `dsh-base` 挂载根注册表提供者替代 executor），**0.1.7** 新增支持 0.3.0-rc.2，**0.1.8** 新增支持 0.3.0-rc.4。插件自身使用的 API 没有变化，且真实宿主 `dsh-base` 默认已挂载对应提供者，对用户暴露的工具照旧。逐版本 API 说明见 [UPGRADE.zh.md](UPGRADE.zh.md)，实际验证范围与边界见
+插件 **0.1.3**（GitHub 草稿 Release，从未发布到 npm）加入了对 0.2.1-rc.5 的版本准入，**0.1.4** 加入 0.2.2-rc.1（该内核把工具 dispatch 拆给由组合挂载的 executor），**0.1.5** 新增支持 0.2.2-rc.3 与 0.2.2-rc.5，**0.1.6** 新增支持 0.3.0-rc.1（该内核由 `dsh-base` 挂载根注册表提供者替代 executor），**0.1.7** 新增支持 0.3.0-rc.2，**0.1.8** 新增支持 0.3.0-rc.4，**0.1.9** 新增支持 0.3.0-rc.5。插件自身使用的 API 没有变化，且真实宿主 `dsh-base` 默认已挂载对应提供者，对用户暴露的工具照旧。逐版本 API 说明见 [UPGRADE.zh.md](UPGRADE.zh.md)，实际验证范围与边界见
 [VALIDATION.md](VALIDATION.md)。
 
 ## 安全与执行模型
