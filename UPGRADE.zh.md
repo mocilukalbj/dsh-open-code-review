@@ -1,16 +1,16 @@
 # 更新、兼容与 DSH 接入维护说明
 
 适用项目：[`dsh-open-code-review`](https://github.com/mocilukalbj/dsh-open-code-review)。
-记录日期：2026-12-18。本说明区分**已经验证的行为**和**未来版本的适配方案**；不承诺未经测试的新版本兼容。
+记录日期：2026-12-23。本说明区分**已经验证的行为**和**未来版本的适配方案**；不承诺未经测试的新版本兼容。
 
 ## 1. 当前版本基线
 
 | 层 | 当前基线 | 更新关系 |
 | --- | --- | --- |
-| 本插件 | `0.1.8` | 本次兼容更新版本；发布后同版本 npm 包与 GitHub Release 均可作为更新来源。 |
+| 本插件 | `0.1.9` | 本次兼容更新版本；发布后同版本 npm 包与 GitHub Release 均可作为更新来源。 |
 | Open Code Review | `@alibaba-group/open-code-review@1.12.10` | 精确固定的运行依赖，随插件版本升级。 |
 | OCR 委托协议 | `schema_version: "1"` | `delegate preview` / `delegate rule` 的 JSON 契约。 |
-| DSH | `0.1.7-rc.2` / `0.2.0-rc.2` / `0.2.1-rc.1` / `0.2.1-rc.2` / `0.2.1-rc.5` / `0.2.2-rc.1` / `0.2.2-rc.3` / `0.2.2-rc.5` / `0.3.0-rc.1` / `0.3.0-rc.2` / `0.3.0-rc.4` | DSH 服务 peers 明确声明十一个已验证版本的 `||` 分支。默认开发内核为 `0.3.0-rc.4`（Cordis `4.2.1`、Schemastery `3.20.1`、Loader `1.2.1`）；`0.2.2` 线为 Cordis `4.1.0` / Schemastery `3.19.0` / Loader `1.1.0`；`0.2.2` 之前的内核使用 Cordis `4.0.5` / Schemastery `3.18.5` / Loader `1.0.6`。 |
+| DSH | `0.3.0-rc.1` / `0.3.0-rc.2` / `0.3.0-rc.4` / `0.3.0-rc.5` | DSH 服务 peers 明确声明四个已验证 0.3.0 版本的 `||` 分支。默认开发内核为 `0.3.0-rc.5`（Cordis `4.2.1`、Schemastery `3.20.1`、Loader `1.2.1`）。插件 `0.1.9` 起不再准入 `0.3.0-rc.1` 之前的 host（`0.1.x`/`0.2.x`），继续使用插件 `0.1.8` 或更早版本。 |
 | Node.js | 22+ | 已验证 Node 22；其他主版本仍需验证。 |
 | 接入方式 | 本地 Host Cordis bundle + 原生工具 + Skill | 使用当前会话模型完成默认审查。 |
 
@@ -60,16 +60,16 @@ CLI、桌面应用和系统服务可能使用不同的内核、`DSH_HOME` 或 pr
 
 ### 安装指定版本
 
-选择已经发布、兼容当前 DSH 的版本。本次兼容更新使用 **0.1.8**；以后升级时替换为实际目标版本。推荐通过 npm 包安装：
+选择已经发布、兼容当前 DSH 的版本。本次兼容更新使用 **0.1.9**；以后升级时替换为实际目标版本。推荐通过 npm 包安装：
 
 ```sh
-dsh plugin --profile web add dsh-open-code-review@0.1.8 --save-exact --ignore-scripts
+dsh plugin --profile web add dsh-open-code-review@0.1.9 --save-exact --ignore-scripts
 ```
 
 也可从 [Releases](https://github.com/mocilukalbj/dsh-open-code-review/releases) 安装同版本的打包产物：
 
 ```sh
-dsh plugin --profile web add https://github.com/mocilukalbj/dsh-open-code-review/releases/download/v0.1.8/dsh-open-code-review.tgz --ignore-scripts
+dsh plugin --profile web add https://github.com/mocilukalbj/dsh-open-code-review/releases/download/v0.1.9/dsh-open-code-review.tgz --ignore-scripts
 ```
 
 手动使用 Release 升级时推荐带版本的 URL。`releases/latest/download/dsh-open-code-review.tgz` 便于首次安装和市场展示，但固定 URL 的缓存及解析行为不适合作为“这次一定更新了”的证据。安装后核对插件版本、OCR 依赖版本及运行状态。
@@ -87,7 +87,7 @@ dsh plugin --profile web add https://github.com/mocilukalbj/dsh-open-code-review
 已核对的 dsh-market `1.66.6` 会对 Release tarball 安装查询 npm 的 `latest`。现有 Release 安装若与 npm `latest` 同版本，不会触发“有新版本”，也不会自动改写 profile 的安装来源。需要立即改用 npm 更新链时，先等运行中的 Agent 结束，再在**实际使用的 profile**执行：
 
 ```sh
-dsh plugin --profile web add dsh-open-code-review@0.1.8 --save-exact --ignore-scripts
+dsh plugin --profile web add dsh-open-code-review@0.1.9 --save-exact --ignore-scripts
 ```
 
 随后检查 profile `package.json` 的 `dependencies.dsh-open-code-review` 已从 GitHub URL 切换为 npm 版本，并核对锁文件、已安装版本及工具状态；按 Host 提示重载或重启，新建会话验证。未来 npm `latest` 高于已装版本时，市场才能提示更新；实际安装仍取决于 Host 的包脚本策略。Market Update API v1 复用同一更新流程，不能靠插件元数据让 Release URL 按 GitHub Release 自动跟踪。
@@ -133,7 +133,7 @@ dsh plugin --profile web add dsh-open-code-review@0.1.8 --save-exact --ignore-sc
 
 上游：[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)、[插件开发文档](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/index.md)。
 
-**先验证新内核，再更新日常环境。**当前 DSH 服务 peers 为 `0.1.7-rc.2 || 0.2.0-rc.2 || 0.2.1-rc.1 || 0.2.1-rc.2 || 0.2.1-rc.5 || 0.2.2-rc.1 || 0.2.2-rc.3 || 0.2.2-rc.5 || 0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.4`。`engines.dsh` 写得更宽不代表新内核已兼容：DSH 的插件准入检查会读取对应服务的 peer 声明。`optional` peer 也不代表可以忽略 Host 的版本准入检查。
+**先验证新内核，再更新日常环境。**当前 DSH 服务 peers 为 `0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.4 || 0.3.0-rc.5`（插件 `0.1.9` 起不再准入此前的 `0.1.x`/`0.2.x` host，这些 host 继续使用插件 `0.1.8` 或更早版本）。`engines.dsh` 写得更宽不代表新内核已兼容：DSH 的插件准入检查会读取对应服务的 peer 声明。`optional` peer 也不代表可以忽略 Host 的版本准入检查。
 
 | 接口边界 | 必须验证的契约 |
 | --- | --- |
@@ -155,7 +155,7 @@ dsh plugin --profile web add dsh-open-code-review@0.1.8 --save-exact --ignore-sc
 5. 按上表调整代码和必要的测试，再做完整 Host 启动、会话可见性、预览/规则、取消、超时、卸载、沙箱拒绝和旧版本回归验证。
 6. 只把实际验证过的组合写入兼容表并发布新插件。跨 DSH 大版本的破坏性适配，应保留旧版本可安装，而不是覆盖原 Release 资产。
 
-插件 `0.1.8` 已针对 DSH `0.3.0-rc.4` 适配，保留 `0.1.7-rc.2` / `0.2.0-rc.2` / `0.2.1-rc.1` / `0.2.1-rc.2` / `0.2.1-rc.5` / `0.2.2-rc.1` / `0.2.2-rc.3` / `0.2.2-rc.5` / `0.3.0-rc.1` / `0.3.0-rc.2` 支持；不承诺 `0.3.0` 线后续 rc、`0.2.3-alpha.*` 或 `0.3.0-alpha.*` 自动兼容（`engines.dsh` 精确列表不自动包含同线新 rc）。不要把 `allow-version`、强制安装或关闭沙箱当作兼容性修复；它们不能改变真实的接口契约。
+插件 `0.1.9` 已针对 DSH `0.3.0-rc.5` 适配，保留 `0.3.0-rc.1` / `0.3.0-rc.2` / `0.3.0-rc.4` 支持，并自 `0.1.9` 起不再准入 `0.3.0-rc.1` 之前的 host（`0.1.7-rc.2` 至 `0.2.2-rc.5`，继续使用插件 `0.1.8` 或更早版本）；不承诺 `0.3.0` 线后续 rc、`0.4.0-alpha.*`、`0.2.3-alpha.*` 或 `0.3.0-alpha.*` 自动兼容（`engines.dsh` 精确列表不自动包含同线新 rc）。不要把 `allow-version`、强制安装或关闭沙箱当作兼容性修复；它们不能改变真实的接口契约。
 
 ### 0.2.0-rc.2 兼容更新记录（2026-09-30）
 
@@ -221,6 +221,13 @@ dsh plugin --profile web add dsh-open-code-review@0.1.8 --save-exact --ignore-sc
 - `0.1.8` 将 `engines.dsh`、五项 DSH peers 与 `scripts/select-test-host.js` 扩展至十一个版本，新增 `0.3.0-rc.4` 世代（基础库三件套升至 Cordis `4.2.1`、Schemastery `3.20.1`、Loader `1.2.1`，挂载依赖与 `0.3.0-rc.1` / `0.3.0-rc.2` 世代相同），默认开发依赖与 `package-lock.json` 升至 `0.3.0-rc.4`（OCR 仍固定为 `1.12.10`）；CI 矩阵扩展为十一个 DSH 内核 × Linux / macOS / Windows 的三十三种组合，`npm ci` 默认内核改为 `0.3.0-rc.4`。
 - 本地 Linux x64（Node `v24.24.0`）实测：`0.3.0-rc.4`（默认开发线，锁文件全新安装）与隔离目录中的 `0.3.0-rc.2` 均通过 `npm run check`、单元 20/20 与集成 3/3（真实沙箱子进程、打包的原生 OCR、错误结果语义、卸载时终止并 join 子进程）；在隔离 `DSH_HOME` 中用真实 `0.3.0-rc.4` CLI 安装打包产物、`--dump-config` 合成 bundle 行并卸载，行为与此前一致。范围与限制见 [VALIDATION.md](VALIDATION.md)。发布状态：本记录写入时 `0.1.8` 尚未发布到 npm/GitHub Release。
 
+### 0.3.0-rc.5 兼容更新记录（2026-12-23，插件 0.1.9）
+
+- DeepSeek Harness 于 2026-12-23 发布 `0.3.0-rc.5`（npm `@deepseek-ai/dsh` 的 `next`；`latest` 仍为 `0.3.0-rc.4`）。同日 GitHub 另发布预发布 `dsh-v0.4.0-alpha.1`，但 npm 上尚无任何 `0.4.0` 包，且本插件历来不纳入 alpha 线，故本次不声明 `0.4.0-alpha.1`。`0.3.0-rc.5` 与 `0.3.0-rc.4` 同属 `0.3.0` 线，发布说明只涉及 pwsh 工具省略 `description` 参数与前台命令转后台的状态显示。用 `0.3.0-rc.5` 的 `evaluatePluginCompatibility()` 复测，`0.1.8` 清单因精确列表未声明 `0.3.0-rc.5` 而被拒绝；真实 `0.3.0-rc.5` CLI 安装 `dsh-open-code-review@0.1.8` 同样被拒绝（“installation rejected … nothing was installed”），这正是需要 `0.1.9` 的原因。`0.1.9` 清单对四个已声明的 `0.3.0` 版本全部放行，对 `0.3.0-rc.3`、`0.3.0-alpha.1`、`0.2.3-alpha.2`、`0.4.0-alpha.1` 与已不再准入的 pre-`0.3.0` host（如 `0.2.2-rc.5`）以未满足的 `engines.dsh` 拒绝。
+- 逐包比对 `0.3.0-rc.4` 与 `0.3.0-rc.5` 的 npm 产物：插件使用的 `dsh-tools`、`dsh-skill`、`dsh-subprocess`、`dsh-sandbox`、`dsh-sandbox-policy` 只有 `package.json` 的版本与依赖范围变化，其余文件逐字节一致；上游仓库中 `dsh-subprocess-local`、`dsh-sandbox-local`、`dsh-tool-registry-native`、`dsh-session-data-persisted`、`dsh-system-prompt`、`dsh-session-projection` 在两个 tag 之间也只有 `package.json` 变化。基础库仍为 Cordis `4.2.1`、Schemastery `3.20.1`、Loader `1.2.1`。因此 `lib/`、`skills/`、`cordis.patch.yml` 未改。
+- `0.1.9` 新增 `0.3.0-rc.5` 世代（基础库与挂载依赖同 `0.3.0-rc.4` 世代），并自此将 `engines.dsh`、五项 DSH peers 与 `scripts/select-test-host.js` 收窄至四个 `0.3.0` 版本（`0.3.0-rc.1` / `0.3.0-rc.2` / `0.3.0-rc.4` / `0.3.0-rc.5`），不再准入 `0.3.0-rc.1` 之前的 host（`0.1.x`/`0.2.x` 继续使用插件 `0.1.8` 或更早版本）；默认开发依赖与 `package-lock.json` 升至 `0.3.0-rc.5`（OCR 仍固定为 `1.12.10`）；CI 矩阵收窄为四个 DSH 内核 × Linux / macOS / Windows 的十二种组合，`npm ci` 默认内核改为 `0.3.0-rc.5`。
+- 本地 Linux x64（Node `v24.24.0`）实测：`0.3.0-rc.5`（默认开发线，锁文件全新安装）与隔离目录中的 `0.3.0-rc.4` 均通过 `npm run check`、单元 20/20 与集成 3/3；在隔离 `DSH_HOME` 中用真实 `0.3.0-rc.5` CLI 安装打包产物、`--dump-config` 合成 bundle 行并卸载，行为与此前一致。范围与限制见 [VALIDATION.md](VALIDATION.md)。发布状态：本记录写入时 `0.1.9` 尚未发布到 npm/GitHub Release。
+
 ## 6. 如果 DSH 的接入方式发生变化
 
 以下是维护时的选择标准，**不是当前已经实现的其他适配器**：
@@ -254,7 +261,7 @@ CI 必须覆盖目标平台。沙箱不可用应明确报错，不能为让测�
 
 仓库的 [`.github/workflows/publish-npm.yml`](.github/workflows/publish-npm.yml) 在 GitHub Release **published** 时运行；普通 push 只运行 CI，不发布 npm。先更新插件版本、锁文件、兼容说明及验证报告，创建同版本 `v<版本>` tag。准备 Release 时上传同一份经验证的 **`dsh-open-code-review.tgz`** 和 **`SHA256SUMS`**，确认资产已齐全后再发布 Release；不要复用已发布的版本号。源码包可由 GitHub Release 一并提供。
 
-工作流检查 Release/tag/包版本及预发布标记、SHA-256、tag 源码重新打包后的内容和 npm 既有版本，然后对 DSH `0.1.7-rc.2` / `0.2.0-rc.2` / `0.2.1-rc.1` / `0.2.1-rc.2` / `0.2.1-rc.5` / `0.2.2-rc.1` / `0.2.2-rc.3` / `0.2.2-rc.5` / `0.3.0-rc.1` / `0.3.0-rc.2` / `0.3.0-rc.4` 十一个内核分别在 Linux、macOS、Windows 运行检查与测试。通过后用仓库 secret `NPM_TOKEN`（granular access token，含 Bypass 2FA）发布**该 Release 的原始 tgz**，稳定版标记为 `latest`、预发布版标记为 `next`，并核对 npm `dist.integrity`。若同版本在 npm 已存在且包字节相同，跳过发布；字节不同则失败，必须使用新版本号，不能覆盖。发布后再实际下载核对两个渠道和安装入口。不要覆盖历史 Release 的 tarball 来偷偷升级 OCR。
+工作流检查 Release/tag/包版本及预发布标记、SHA-256、tag 源码重新打包后的内容和 npm 既有版本，然后对 DSH `0.1.7-rc.2` / `0.2.0-rc.2` / `0.2.1-rc.1` / `0.2.1-rc.2` / `0.2.1-rc.5` / `0.2.2-rc.1` / `0.2.2-rc.3` / `0.2.2-rc.5` / `0.3.0-rc.1` / `0.3.0-rc.2` / `0.3.0-rc.4` / `0.3.0-rc.5` 十二个内核分别在 Linux、macOS、Windows 运行检查与测试。通过后用仓库 secret `NPM_TOKEN`（granular access token，含 Bypass 2FA）发布**该 Release 的原始 tgz**，稳定版标记为 `latest`、预发布版标记为 `next`，并核对 npm `dist.integrity`。若同版本在 npm 已存在且包字节相同，跳过发布；字节不同则失败，必须使用新版本号，不能覆盖。发布后再实际下载核对两个渠道和安装入口。不要覆盖历史 Release 的 tarball 来偷偷升级 OCR。
 
 **为什么不用 OIDC**：本仓库创建于 2026-07-15 之后，GitHub 签发的 subject 带 immutable 标签，npm registry 无法匹配，令牌交换返回 404（[npm/cli#9969](https://github.com/npm/cli/issues/9969)）。因此 `publish` 作业改用仓库 secret `NPM_TOKEN`；该 secret 缺失时任务会以明确错误失败，不会静默跳过。人工兜底通道仍然有效：确认 `verify` 与 `test` 两个作业在十一个内核上全绿、Release 资产与 `verify-release.js` 结论一致后，由具备该包写权限并已 `npm login`（含 2FA）的环境对**同一个 tgz** 执行 `npm publish ./dsh-open-code-review.tgz --ignore-scripts --access public --tag latest`，再核对 npm `dist.integrity` 与 Release 资产字节一致。npm 在 2027 年初移除 bypass-2FA 发布能力，届时必须重新评估；上游 OIDC 修复后应改回 OIDC，不要长期依赖 token。
 
