@@ -2,10 +2,11 @@ name: Test plugin
 on:
   push:
   pull_request:
-# Cancel superseded runs on the same ref: several overlapping runs queue their
-# macOS jobs against the same scarce arm64 capacity and get cancelled unacquired.
+# Cancel superseded runs for the same branch: several overlapping runs queue
+# their macOS jobs against the same scarce arm64 capacity and get cancelled
+# unacquired. head_ref unifies the push and pull_request events for a branch.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 jobs:
   test:
