@@ -4,19 +4,10 @@ import { existsSync, readFileSync, writeFileSync, unlinkSync } from 'node:fs';
 
 const version = process.argv[2];
 
-// Each DSH generation pins its own Cordis / Schemastery / Loader line. Installing a newer
-// Cordis than the selected `dsh-*` peers require would give the test two Context instances.
-// `dsh-tool-executor-native` only exists from the 0.2.2 line, and DSH 0.3.0 replaced it with
-// `dsh-tool-registry-native`, so each host depends on at most one of the two mounts.
+// Each selected 0.3.0 host pins its own Cordis / Schemastery / Loader line. Installing a
+// different Cordis than the selected `dsh-*` peers require would give the test two Context
+// instances. DSH 0.3.0 mounts tools through `dsh-tool-registry-native`.
 const profiles = {
-  '0.1.7-rc.2': { cordis: '4.0.5', schemastery: '3.18.5', loader: '1.0.6', executor: null },
-  '0.2.0-rc.2': { cordis: '4.0.5', schemastery: '3.18.5', loader: '1.0.6', executor: null },
-  '0.2.1-rc.1': { cordis: '4.0.5', schemastery: '3.18.5', loader: '1.0.6', executor: null },
-  '0.2.1-rc.2': { cordis: '4.0.5', schemastery: '3.18.5', loader: '1.0.6', executor: null },
-  '0.2.1-rc.5': { cordis: '4.0.5', schemastery: '3.18.5', loader: '1.0.6', executor: null },
-  '0.2.2-rc.1': { cordis: '4.1.0', schemastery: '3.19.0', loader: '1.1.0', executor: '0.2.2-rc.1' },
-  '0.2.2-rc.3': { cordis: '4.1.0', schemastery: '3.19.0', loader: '1.1.0', executor: '0.2.2-rc.3' },
-  '0.2.2-rc.5': { cordis: '4.1.0', schemastery: '3.19.0', loader: '1.1.0', executor: '0.2.2-rc.5' },
   '0.3.0-rc.1': { cordis: '4.2.0', schemastery: '3.20.0', loader: '1.2.0', executor: null, registryNative: '0.3.0-rc.1', sessionDataPersisted: '0.3.0-rc.1' },
   '0.3.0-rc.2': { cordis: '4.2.0', schemastery: '3.20.0', loader: '1.2.0', executor: null, registryNative: '0.3.0-rc.2', sessionDataPersisted: '0.3.0-rc.2' },
   '0.3.0-rc.5': { cordis: '4.2.1', schemastery: '3.20.1', loader: '1.2.1', executor: null, registryNative: '0.3.0-rc.5', sessionDataPersisted: '0.3.0-rc.5' },

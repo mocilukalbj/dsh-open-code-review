@@ -49,7 +49,7 @@ the endpoint you configure in OCR.
 - ✅ **Sandboxed by design** — DSH managed subprocess; wider access only through per-call approval; any refusal fails closed.
 - ✅ **Clean lifecycle** — cancellation, timeout, and plugin unload stop and join the owned process range.
 - ✅ **Pinned and offline-safe** — OCR 1.12.10 ships with the plugin; no download or update check at review time.
-- ✅ **Twelve verified hosts** — DSH 0.1.7-rc.2 through 0.3.0-rc.5, exercised by an integration suite that loads real DSH services.
+- ✅ **Four verified 0.3.0 hosts** — DSH 0.3.0-rc.1, rc.2, rc.4 and rc.5, exercised by an integration suite that loads real DSH services.
 
 ## How it works
 
@@ -147,25 +147,18 @@ Managed mode adds the other two and is off unless `enableManagedReview: true`.
 
 | DSH kernel | Status |
 | --- | --- |
-| `0.1.7-rc.2` | ✅ Verified — cross-platform CI and local integration tests |
-| `0.2.0-rc.2` | ✅ Verified — cross-platform CI and local integration tests |
-| `0.2.1-rc.1` | ✅ Verified — local Linux integration tests; CI matrix covers macOS/Windows |
-| `0.2.1-rc.2` | ✅ Verified — local Linux integration tests; CI matrix covers macOS/Windows |
-| `0.2.1-rc.5` | ✅ Verified — integration tests in an auxiliary checkout on that kernel; CI covers all three platforms |
-| `0.2.2-rc.1` | ✅ Verified — real Linux integration tests (dispatch through the native executor); CI matrix covers macOS/Windows |
-| `0.2.2-rc.3` | ✅ Verified — local Linux integration tests and real `0.2.2-rc.3` CLI install/removal smoke test; CI matrix covers macOS/Windows |
-| `0.2.2-rc.5` | ✅ Verified — real Linux integration tests (previous default lockfile host, re-run in an auxiliary checkout for 0.1.6); CI matrix covers macOS/Windows |
 | `0.3.0-rc.1` | ✅ Verified — real Linux integration tests (previous default lockfile host, re-run in an auxiliary checkout for 0.1.7); CI matrix covers macOS/Windows |
 | `0.3.0-rc.2` | ✅ Verified — real Linux integration tests (previous default lockfile host, re-run in an auxiliary checkout for 0.1.8); CI matrix covers macOS/Windows |
 | `0.3.0-rc.4` | ✅ Verified — real Linux integration tests (previous default lockfile host, re-run in an auxiliary checkout for 0.1.9); CI matrix covers macOS/Windows |
 | `0.3.0-rc.5` | ✅ Verified — real Linux integration tests (default lockfile host, dispatch through the native root registry) and real `0.3.0-rc.5` CLI install/removal smoke test; CI matrix covers macOS/Windows |
-| anything else | Not claimed. Check `engines.dsh`; DSH may refuse to load the bundle. |
+| anything else | Not claimed. Pre-0.3.0 hosts (`0.1.x`/`0.2.x`) stay on plugin 0.1.8 or earlier. Check `engines.dsh`; DSH may refuse to load the bundle. |
 
 Plugin **0.1.3** (a GitHub Release draft that was never published to npm) added
 admission for 0.2.1-rc.5, **0.1.4** added 0.2.2-rc.1 (where DSH moved tool
 dispatch into an executor mounted by the composition), and **0.1.5** adds
 0.2.2-rc.3 and 0.2.2-rc.5, while **0.1.6** adds 0.3.0-rc.1 (where `dsh-base`
-mounts the native root registry instead of the executor), **0.1.7** adds 0.3.0-rc.2 and **0.1.8** adds 0.3.0-rc.4, and **0.1.9** adds 0.3.0-rc.5. The plugin's own API usage is unchanged and `dsh-base`
+mounts the native root registry instead of the executor), **0.1.7** adds 0.3.0-rc.2 and **0.1.8** adds 0.3.0-rc.4, and **0.1.9** adds 0.3.0-rc.5 while dropping
+admission for pre-0.3.0 hosts (those hosts stay on plugin 0.1.8). The plugin's own API usage is unchanged and `dsh-base`
 already mounts that provider, so the tools stay exactly as exposed before. See
 [UPGRADE.zh.md](UPGRADE.zh.md) for the per-version API notes and
 [VALIDATION.md](VALIDATION.md) for exactly what has run and its limits.

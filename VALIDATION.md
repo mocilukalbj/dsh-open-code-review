@@ -2,9 +2,9 @@
 
 Compatibility update on 2026-12-23 for DeepSeek Harness **0.3.0-rc.5**
 (npm `next`; `@deepseek-ai/dsh` `latest` is still **0.3.0-rc.4**), while
-keeping **0.1.7-rc.2**, **0.2.0-rc.2**, **0.2.1-rc.1**, **0.2.1-rc.2**,
-**0.2.1-rc.5**, **0.2.2-rc.1**, **0.2.2-rc.3**, **0.2.2-rc.5**,
-**0.3.0-rc.1**, **0.3.0-rc.2** and **0.3.0-rc.4** as explicitly admitted hosts. OCR stays
+dropping admission for pre-0.3.0 hosts (**0.1.7-rc.2** through **0.2.2-rc.5**;
+those hosts stay on plugin 0.1.8) and keeping **0.3.0-rc.1**, **0.3.0-rc.2**
+and **0.3.0-rc.4** as explicitly admitted hosts. OCR stays
 pinned at **1.12.10**; `0.3.0-rc.3`, `0.3.0-alpha.1`, `0.2.3-alpha.2` and the
 GitHub prerelease `0.4.0-alpha.1` (not published to npm) are not claimed.
 `lib/`, `skills/` and `cordis.patch.yml` are unchanged: every DSH surface
@@ -18,9 +18,10 @@ matrix and documentation.
   (`dsh plugin --profile ocr-smoke add dsh-open-code-review@0.1.8`: "installation rejected …
   incompatible with dsh 0.3.0-rc.5 … nothing was installed").
 - Calling `evaluatePluginCompatibility()` from the `0.3.0-rc.5`
-  `dsh-app-boot` admits the 0.1.9 manifest on all twelve declared runtimes
-  (returns `undefined` for each) and rejects `0.3.0-rc.3`, `0.3.0-alpha.1`,
-  `0.2.3-alpha.2` and `0.4.0-alpha.1` with unmet `engines.dsh`. The 0.1.8
+  `dsh-app-boot` admits the 0.1.9 manifest on all four declared 0.3.0
+  runtimes (returns `undefined` for each) and rejects `0.3.0-rc.3`,
+  `0.3.0-alpha.1`, `0.2.3-alpha.2`, `0.4.0-alpha.1` and the dropped
+  pre-0.3.0 hosts (e.g. `0.2.2-rc.5`) with unmet `engines.dsh`. The 0.1.8
   manifest is rejected on `0.3.0-rc.5` because the exact `engines.dsh` list
   does not include it.
 - The published `0.3.0-rc.4` and `0.3.0-rc.5` npm packages `dsh-tools`,
@@ -35,13 +36,12 @@ matrix and documentation.
 
 - Local Linux x86-64, Node v24.24.0.
 - Default host `0.3.0-rc.5` via regenerated `package-lock.json` and a fresh
-  `npm ci --ignore-scripts`: `npm run check` passed (12 verified DSH
+  `npm ci --ignore-scripts`: `npm run check` passed (four admitted 0.3.0
   hosts); all 20 unit tests passed; all 3 integration tests passed under
   `DSH_TEST_VERSION=0.3.0-rc.5`.
-- Scratch checkouts selected via `scripts/select-test-host.js` for
-  **0.3.0-rc.4**, **0.2.2-rc.5** and **0.1.7-rc.2**: each passed `npm run check`,
-  20/20 unit tests and 3/3 integration tests (integration asserted
-  `DSH_TEST_VERSION`).
+- Scratch checkout selected via `scripts/select-test-host.js` for
+  **0.3.0-rc.4** passed `npm run check`, 20/20 unit tests and 3/3
+  integration tests (integration asserted `DSH_TEST_VERSION`).
 - `npm pack --ignore-scripts`: 10 production files, 23.6 kB packaged size.
 - Isolated `DSH_HOME` smoke test with the real `0.3.0-rc.5` CLI
   (`dsh plugin --profile ocr-smoke add <tarball> --save-exact --ignore-scripts`):
@@ -60,10 +60,9 @@ matrix and documentation.
 
 ## Limits
 
-- The other eight admitted hosts (**0.2.0-rc.2**, **0.2.1-rc.1**,
-  **0.2.1-rc.2**, **0.2.1-rc.5**, **0.2.2-rc.1**, **0.2.2-rc.3**,
-  **0.3.0-rc.1**, **0.3.0-rc.2**) were not re-run locally in this cycle; the
-  twelve-kernel × Linux/macOS/Windows CI matrix covers them.
+- The other two admitted 0.3.0 hosts (**0.3.0-rc.1**, **0.3.0-rc.2**) were
+  not re-run locally in this cycle; the four-kernel × Linux/macOS/Windows
+  CI matrix covers them.
 - Local integration runs used Node 24 on Linux; macOS and Windows
   confinement and the Node 22 CI environment were not exercised locally.
 - No live LLM request or OCR-managed model endpoint was exercised.
