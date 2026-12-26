@@ -26,9 +26,9 @@ const batchDispatch = toolsMajor > 0 || toolsMinor > 2 || (toolsMinor === 2 && t
 const registryNativeDispatch = toolsMajor > 0 || toolsMinor >= 3;
 const toolNames = ctx => (ctx.tools.schemas ? ctx.tools.schemas() : ctx.tools.getAll()).map(tool => tool.name);
 
-async function load(config = {}) {
+async function load(config = {}, { withCommands = false } = {}) {
   if (process.env.DSH_TEST_VERSION) {
-    for (const service of ['tools', 'skill', 'subprocess', 'sandbox', 'sandbox-policy']) {
+    for (const service of ['tools', 'skill', 'subprocess', 'sandbox', 'sandbox-policy', 'commands', 'working-directory']) {
       const actual = require(`@deepseek-ai/dsh-${service}/package.json`).version;
       assert.equal(actual, process.env.DSH_TEST_VERSION, `integration must use the selected DSH ${service} version`);
     }
@@ -37,6 +37,9 @@ async function load(config = {}) {
   const loaderFiber = ctx.plugin(Loader);
   await loaderFiber.await();
   const rows = yaml.load(await readFile(new URL('./cordis.yml', import.meta.url), 'utf8'));
+  if (withCommands) {
+    rows.push({ id: 'commands', name: '@deepseek-ai/dsh-commands' });
+  }
   if (registryNativeDispatch) {
     // DSH 0.3.0 `session-projection` injects `sessionData`; dsh-base provides it through the
     // persisted variant (the plain `dsh-session-data` package has no loader-mountable export).
@@ -79,7 +82,7 @@ async function call(ctx, name, args) {
   return result.value;
 }
 
-test('real Loader + DSH sandbox/subprocess + pinned OCR: workspace, range, commit, rules and unload', async t => {
+test('real Loader + DSH sandbox/subprocess + pinned OCR 1.15.2: health, workspace, background_file, range, commit, rules and unload (without commands service)', async t => {
   const repo = await mkdtemp(path.join(tmpdir(), 'dsh-ocr-integration-'));
   t.after(() => rm(repo, { recursive: true, force: true }));
   git(repo, 'init', '-b', 'main');
@@ -87,6 +90,7 @@ test('real Loader + DSH sandbox/subprocess + pinned OCR: workspace, range, commi
   await writeFile(path.join(repo, 'src/index.js'), 'export function getName(user) { return user?.name; }\n');
   await mkdir(path.join(repo, '.opencodereview'));
   await writeFile(path.join(repo, '.opencodereview/rule.json'), JSON.stringify({ rules: [{ path: '**/*.js', rule: 'Check nullable user access. BASE_RULE_MARKER' }] }));
+  await writeFile(path.join(repo, 'docs-context.md'), 'Ensure null-safety for user records.\n');
   git(repo, 'add', '.');
   git(repo, '-c', 'user.name=Integration', '-c', 'user.email=integration@example.invalid', 'commit', '-m', 'baseline');
   git(repo, 'checkout', '-b', 'feature');
@@ -102,10 +106,18 @@ test('real Loader + DSH sandbox/subprocess + pinned OCR: workspace, range, commi
   const skill = await ctx.skills.get('open-code-review');
   assert.ok(skill.content.includes('ocr_preview'));
   assert.ok(skill.invocation.userInvocable && skill.invocation.modelInvocable);
+  assert.ok(toolNames(ctx).includes('ocr_health'));
   assert.ok(!toolNames(ctx).includes('ocr_review'));
+  assert.ok(!toolNames(ctx).includes('ocr_scan'));
 
-  const workspace = await call(ctx, 'ocr_preview', { repo });
+  const health = await call(ctx, 'ocr_health', { repo });
+  assert.equal(health.status, 'ok', JSON.stringify(health));
+  assert.equal(health.source, 'bundled');
+  assert.match(health.version, /1\.15\.2/);
+
+  const workspace = await call(ctx, 'ocr_preview', { repo, background_file: 'docs-context.md' });
   assert.equal(workspace.mode, 'workspace');
+  assert.match(workspace.background || '', /null-safety/);
   assert.ok(workspace.reviewable_files.some(file => file.path === 'src/new.js'));
   const range = await call(ctx, 'ocr_preview', { repo, from: 'main', to: 'feature' });
   assert.equal(range.mode, 'range');
@@ -125,14 +137,82 @@ test('real Loader + DSH sandbox/subprocess + pinned OCR: workspace, range, commi
   assert.equal(await ctx.skills.get('open-code-review'), undefined);
 });
 
-test('full OCR mode is opt-in and invalid scope becomes a normal tool error', async t => {
-  const ctx = await load({ enableManagedReview: true });
+test('full OCR mode and real DSH commands service: slash commands, scan preview, review preview and clean unload', async t => {
+  const repo = await mkdtemp(path.join(tmpdir(), 'dsh-ocr-commands-'));
+  t.after(() => rm(repo, { recursive: true, force: true }));
+  git(repo, 'init', '-b', 'main');
+  await mkdir(path.join(repo, 'src'));
+  await writeFile(path.join(repo, 'src/app.js'), 'export const add = (a, b) => a + b;\n');
+  git(repo, 'add', '.');
+  git(repo, '-c', 'user.name=Integration', '-c', 'user.email=integration@example.invalid', 'commit', '-m', 'init');
+  const commit = git(repo, 'rev-parse', 'HEAD');
+  await writeFile(path.join(repo, 'src/app.js'), 'export const add = (a, b) => a - b;\n');
+
+  const ctx = await load({ enableManagedReview: true }, { withCommands: true });
   t.after(() => ctx.fiber.dispose());
   assert.ok(toolNames(ctx).includes('ocr_review'));
+  assert.ok(toolNames(ctx).includes('ocr_scan'));
   assert.ok(toolNames(ctx).includes('ocr_llm_test'));
-  const result = await dispatch(ctx, { callId: 'invalid', name: 'ocr_preview', args: { repo: root, from: 'a', commit: 'b' }, signal: new AbortController().signal });
-  assert.equal(result.isError, true);
-  assert.ok(JSON.stringify(result).includes('cannot be combined'));
+
+  const invalid = await dispatch(ctx, { callId: 'invalid', name: 'ocr_preview', args: { repo: root, from: 'a', commit: 'b' }, signal: new AbortController().signal });
+  assert.equal(invalid.isError, true);
+  assert.ok(JSON.stringify(invalid).includes('cannot be combined'));
+
+  // OCR 1.14.13+ workspace `review --preview` creates a temporary snapshot directory;
+  // under full read-only confinement (Linux bwrap/Landlock, macOS Seatbelt) that must
+  // fail closed rather than bypassing confinement. Windows ACL read-only has partial
+  // temp enforcement, so either sandbox denial or a valid preview is accepted there.
+  const workspaceReview = await dispatch(ctx, { callId: 'ro-ws-review', name: 'ocr_review', args: { repo, preview: true }, signal: new AbortController().signal });
+  if (process.platform !== 'win32' || workspaceReview.isError) {
+    assert.equal(workspaceReview.isError, true);
+    assert.match(JSON.stringify(workspaceReview), /sandbox: file access denied/);
+  } else {
+    assert.equal(workspaceReview.value.reviewable_count, 1);
+  }
+
+  // Commit-scoped `ocr_review --preview` and `ocr_scan --preview` run read-only inside the real DSH sandbox.
+  const reviewPreview = await call(ctx, 'ocr_review', { repo, commit, preview: true });
+  assert.equal(reviewPreview.reviewable_count, 1);
+  const scanPreview = await call(ctx, 'ocr_scan', { repo, preview: true, paths: ['src'] });
+  assert.equal(scanPreview.reviewable_count, 1);
+
+  // Exercise real @deepseek-ai/dsh-commands registrations and handlers.
+  const fakeAgent = {
+    session: {
+      id: 'integration-session',
+      header: { cwd: repo },
+      inheritedEventCount: 0,
+      seq: 0,
+      snapshotEvents: () => [],
+    },
+  };
+  const names = ctx.commands.list(fakeAgent).map(item => item.name);
+  for (const expected of ['ocr-health', 'ocr-preview', 'ocr-review', 'ocr-scan']) {
+    assert.ok(names.includes(expected), `expected command ${expected} in ${JSON.stringify(names)}`);
+  }
+
+  const signal = new AbortController().signal;
+  const healthCmd = await ctx.commands.find(fakeAgent, 'ocr-health').handler({ agent: fakeAgent, rawInput: '', signal });
+  assert.equal(healthCmd.kind, 'success', healthCmd.text);
+  assert.match(healthCmd.text, /1\.15\.2/);
+
+  const previewCmd = await ctx.commands.find(fakeAgent, 'ocr-preview').handler({ agent: fakeAgent, rawInput: '', signal });
+  assert.equal(previewCmd.kind, 'success', previewCmd.text);
+  assert.match(previewCmd.text, /src\/app\.js/);
+
+  const reviewCmd = await ctx.commands.find(fakeAgent, 'ocr-review').handler({ agent: fakeAgent, rawInput: `--commit ${commit} --preview`, signal });
+  assert.equal(reviewCmd.kind, 'success', reviewCmd.text);
+  assert.match(reviewCmd.text, /src\/app\.js/);
+
+  const scanCmd = await ctx.commands.find(fakeAgent, 'ocr-scan').handler({ agent: fakeAgent, rawInput: '--preview --path src', signal });
+  assert.equal(scanCmd.kind, 'success', scanCmd.text);
+  assert.match(scanCmd.text, /src\/app\.js/);
+
+  await ctx.loader.resolve('open-code-review').fiber.dispose();
+  assert.equal(ctx.commands.find(fakeAgent, 'ocr-health'), undefined);
+  assert.equal(ctx.commands.find(fakeAgent, 'ocr-preview'), undefined);
+  assert.equal(ctx.commands.find(fakeAgent, 'ocr-review'), undefined);
+  assert.equal(ctx.commands.find(fakeAgent, 'ocr-scan'), undefined);
 });
 
 test('unloading an active tool joins its real sandboxed subprocess', { timeout: 15000 }, async t => {

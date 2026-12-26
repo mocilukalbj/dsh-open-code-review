@@ -1,18 +1,18 @@
 # 更新、兼容与 DSH 接入维护说明
 
 适用项目：[`dsh-open-code-review`](https://github.com/mocilukalbj/dsh-open-code-review)。
-记录日期：2026-12-23。本说明区分**已经验证的行为**和**未来版本的适配方案**；不承诺未经测试的新版本兼容。
+记录日期：2026-12-25。本说明区分**已经验证的行为**和**未来版本的适配方案**；不承诺未经测试的新版本兼容。
 
 ## 1. 当前版本基线
 
 | 层 | 当前基线 | 更新关系 |
 | --- | --- | --- |
-| 本插件 | `0.1.9` | 本次兼容更新版本；发布后同版本 npm 包与 GitHub Release 均可作为更新来源。 |
-| Open Code Review | `@alibaba-group/open-code-review@1.12.10` | 精确固定的运行依赖，随插件版本升级。 |
+| 本插件 | `0.2.0` | OCR `1.15.2` 升级与 Plan C 能力扩展版本（含 `ocr_health`、`ocr_scan`、可选 Slash Command 与 `workingDirectory` 兼容）；发布后同版本 npm 包与 GitHub Release 均可作为更新来源。 |
+| Open Code Review | `@alibaba-group/open-code-review@1.15.2` | 精确固定的运行依赖，随插件版本升级。 |
 | OCR 委托协议 | `schema_version: "1"` | `delegate preview` / `delegate rule` 的 JSON 契约。 |
-| DSH | `0.3.0-rc.1` / `0.3.0-rc.2` / `0.3.0-rc.4` / `0.3.0-rc.5` | DSH 服务 peers 明确声明四个已验证 0.3.0 版本的 `||` 分支。默认开发内核为 `0.3.0-rc.5`（Cordis `4.2.1`、Schemastery `3.20.1`、Loader `1.2.1`）。插件 `0.1.9` 起不再准入 `0.3.0-rc.1` 之前的 host（`0.1.x`/`0.2.x`），继续使用插件 `0.1.8` 或更早版本。 |
-| Node.js | 22+ | 已验证 Node 22；其他主版本仍需验证。 |
-| 接入方式 | 本地 Host Cordis bundle + 原生工具 + Skill | 使用当前会话模型完成默认审查。 |
+| DSH | `0.3.0-rc.1` / `0.3.0-rc.2` / `0.3.0-rc.4` / `0.3.0-rc.5` | DSH 服务 peers（含可选的 `dsh-commands` 与 `dsh-working-directory`）明确声明四个已验证 0.3.0 版本的 `||` 分支。默认开发内核为 `0.3.0-rc.5`（Cordis `4.2.1`、Schemastery `3.20.1`、Loader `1.2.1`）。插件 `0.1.9` 起不再准入 `0.3.0-rc.1` 之前的 host（`0.1.x`/`0.2.x`），继续使用插件 `0.1.8` 或更早版本。 |
+| Node.js | 22+ | 已验证 Node 22（CI）与 Node 24（本机）；其他主版本仍需验证。 |
+| 接入方式 | 本地 Host Cordis bundle + 原生工具 + 可选 Slash Command + Skill | 使用当前会话模型完成默认审查。 |
 
 Linux、macOS、Windows 的确定性测试已通过，见 [VALIDATION.md](VALIDATION.md)。完整 DSH CLI 安装、调用、卸载验证在 Linux 完成。独立 OCR 模型的在线连通性和审查质量不属于这些测试的验证范围。
 
@@ -25,12 +25,13 @@ profile/package.json 的 dsh.profile.bundles
   → 插件 package.json 的 dsh.bundle.patch
   → cordis.patch.yml 注册 open-code-review
   → lib/index.js 注入 Host 服务
-      ├─ tools：ocr_preview / ocr_rules
+      ├─ tools：ocr_health / ocr_preview / ocr_rules（可选 ocr_review / ocr_scan / ocr_llm_test）
+      ├─ commands（可选注入）：/ocr-health / /ocr-preview（可选 /ocr-review / /ocr-scan）
       ├─ skills：open-code-review 审查流程
-      └─ sandboxPolicy → sandbox → subprocess → OCR 原生程序
+      └─ workingDirectory（可选）→ sandboxPolicy → sandbox → subprocess → OCR 原生程序
 ```
 
-默认模式：OCR 提供文件筛选和规则，DSH 当前 agent 读取代码并完成审查。可选的 `enableManagedReview` 才注册 `ocr_review`、`ocr_llm_test`，使用 OCR 独立配置的模型。两种模式不能当成同一条执行流程。
+默认模式：OCR 提供健康检查、文件筛选和规则，DSH 当前 agent 读取代码并完成审查。可选的 `enableManagedReview` 才注册 `ocr_review`、`ocr_scan`、`ocr_llm_test` 以及 `/ocr-review`、`/ocr-scan`，使用 OCR 独立配置的模型。两种模式不能当成同一条执行流程。
 
 - `dsh.bundle` 负责安装和加载，单独声明 `dsh.client` 不够。本插件不依赖自定义浏览器界面。
 - Host 服务通过 `peerDependencies` 使用运行中 DSH 的实现；`devDependencies` 供开发和独立测试使用。
@@ -60,16 +61,16 @@ CLI、桌面应用和系统服务可能使用不同的内核、`DSH_HOME` 或 pr
 
 ### 安装指定版本
 
-选择已经发布、兼容当前 DSH 的版本。本次兼容更新使用 **0.1.9**；以后升级时替换为实际目标版本。推荐通过 npm 包安装：
+选择已经发布、兼容当前 DSH 的版本。本次功能与 OCR 升级使用 **0.2.0**；以后升级时替换为实际目标版本。推荐通过 npm 包安装：
 
 ```sh
-dsh plugin --profile web add dsh-open-code-review@0.1.9 --save-exact --ignore-scripts
+dsh plugin --profile web add dsh-open-code-review@0.2.0 --save-exact --ignore-scripts
 ```
 
 也可从 [Releases](https://github.com/mocilukalbj/dsh-open-code-review/releases) 安装同版本的打包产物：
 
 ```sh
-dsh plugin --profile web add https://github.com/mocilukalbj/dsh-open-code-review/releases/download/v0.1.9/dsh-open-code-review.tgz --ignore-scripts
+dsh plugin --profile web add https://github.com/mocilukalbj/dsh-open-code-review/releases/download/v0.2.0/dsh-open-code-review.tgz --ignore-scripts
 ```
 
 手动使用 Release 升级时推荐带版本的 URL。`releases/latest/download/dsh-open-code-review.tgz` 便于首次安装和市场展示，但固定 URL 的缓存及解析行为不适合作为“这次一定更新了”的证据。安装后核对插件版本、OCR 依赖版本及运行状态。
@@ -121,7 +122,7 @@ dsh plugin --profile web add dsh-open-code-review@0.1.9 --save-exact --ignore-sc
    npm install --save-exact "@alibaba-group/open-code-review@$OCR_TARGET" --ignore-scripts
    ```
 
-2. 同步更新 `package-lock.json`。当前 `scripts/check-package.js` 也硬编码了 OCR `1.12.10` 的断言，必须同步更新或改为统一的版本基线；不能删掉检查来掩盖版本差异。
+2. 同步更新 `package-lock.json`。当前 `scripts/check-package.js` 也硬编码了 OCR `1.15.2` 的断言，必须同步更新或改为统一的版本基线；不能删掉检查来掩盖版本差异。
 3. 按上表调整适配代码及有意义的行为测试。若 schema 变化，先决定是否明确迁移到新协议；不要盲目接受任意 JSON。
 4. 更新 `NOTICE` 中的上游版本/来源，以及 README、本文的兼容表和验证报告。
 5. 运行检查及跨平台 CI，并在隔离的 DSH profile 中安装新 tarball、实际调用、卸载。独立模型相关变化另行进行经授权的小范围在线验证，报告其模型/配置与限制，不在日志中记录密钥。
@@ -220,6 +221,14 @@ dsh plugin --profile web add dsh-open-code-review@0.1.9 --save-exact --ignore-sc
 - 插件实际使用的接口逐项对比 `0.3.0-rc.2` 与 `0.3.0-rc.4` 的 npm 包类型声明与实现：`defineTool` 选项（per-property `required: true`、输出 `render`、`isConcurrencySafe`）、`execute(args, exec)` 字段，沙箱 escalation 与 `confine` 结果字段，`subprocess.spawn` 的 spec 与 handle（`done`、`collected` 的 `lossy`、`terminate()`、`waitForExit()`），`ctx.skills.register()` 与 `source: 'bundled'`，`sandboxPolicy.resolve({ session })`，Schemastery `Schema` 均保持一致（五包的 `lib/`、`src/` 与类型声明逐文件一致，仅 `package.json` 的版本与依赖范围变化）；`0.3.0-rc.4` 的基础库为 Schemastery `~3.20.1`、Cordis `~4.2.1`、Loader `1.2.1`，较 `0.3.0-rc.2` 仅 patch 级提升。因此 `lib/`、`skills/`、`cordis.patch.yml` 未改，Cordis / Schemastery peer 范围 `~4.2.0` 与 `~3.20.0` 的 tilde 范围已覆盖 `4.2.1` / `3.20.1`，也不需要再放宽。
 - `0.1.8` 将 `engines.dsh`、五项 DSH peers 与 `scripts/select-test-host.js` 扩展至十一个版本，新增 `0.3.0-rc.4` 世代（基础库三件套升至 Cordis `4.2.1`、Schemastery `3.20.1`、Loader `1.2.1`，挂载依赖与 `0.3.0-rc.1` / `0.3.0-rc.2` 世代相同），默认开发依赖与 `package-lock.json` 升至 `0.3.0-rc.4`（OCR 仍固定为 `1.12.10`）；CI 矩阵扩展为十一个 DSH 内核 × Linux / macOS / Windows 的三十三种组合，`npm ci` 默认内核改为 `0.3.0-rc.4`。
 - 本地 Linux x64（Node `v24.24.0`）实测：`0.3.0-rc.4`（默认开发线，锁文件全新安装）与隔离目录中的 `0.3.0-rc.2` 均通过 `npm run check`、单元 20/20 与集成 3/3（真实沙箱子进程、打包的原生 OCR、错误结果语义、卸载时终止并 join 子进程）；在隔离 `DSH_HOME` 中用真实 `0.3.0-rc.4` CLI 安装打包产物、`--dump-config` 合成 bundle 行并卸载，行为与此前一致。范围与限制见 [VALIDATION.md](VALIDATION.md)。发布状态：本记录写入时 `0.1.8` 尚未发布到 npm/GitHub Release。
+
+### OCR `1.12.10` → `1.15.2` 升级与能力扩展记录（2026-12-25，插件 0.2.0）
+
+- 固定依赖 `@alibaba-group/open-code-review` 由 `1.12.10` 升级至 **`1.15.2`**（同步更新全部 6 个跨平台原生 optionalDependencies 与 `scripts/check-package.js` 断言）。`delegate` 委托协议保持 `schema_version: "1"` 兼容。
+- 遥测与存储控制：`lib/runner.js` 默认注入 `OTEL_METRICS_EXPORTER=none`（OCR `1.15.1` `#2121`），新增可选配置 `ocrHome` 透传 `OCR_HOME`（OCR `1.14.5` `#2090`）。
+- 委托模式与 Skill 同步：`ocr_preview` / `ocr_rules` 新增 `background_file`；新增默认健康检查工具 `ocr_health`；`skills/open-code-review/SKILL.md` 同步上游 `v1.15.2` 委托流程（行为与影响分析、`deleted` 上下文、`git --no-pager --no-ext-diff --no-textconv --no-color`、大 diff 落盘分块读、GitHub PR range 流程、`background_file` 超限恢复）。
+- 托管模式增强：`ocr_review` 新增 `background_file`、`analysis`（`1.14.0`/`1.14.12` 支持工作区快照、commit、range）、`effort`、`plan`、`preview`、`resume`、`max_tokens_budget`、`analysis_max_tokens_budget`、`provider`、`model`；新增 `ocr_scan` 全文件扫描工具；适配 OCR `1.13.12+` 部分运行失败时非零退出但输出有效 JSON 报告的行为（保留 findings / manifest / analysis，同时显式标记 `failed: true` 并禁止以 clean 状态呈现）。注意：自 OCR `1.14.13` 起，工作区模式的 `ocr_review`（含 `preview: true`）会创建临时工作区快照目录，在 `read-only` 沙箱下会失败关闭，只读预览应使用 `ocr_preview` / `/ocr-preview`，或按需通过 `sandbox_permissions` + `justification` 申请单次审批。
+- 吸收上游官方 DSH 插件设计（[#1692](https://github.com/alibaba/open-code-review/issues/1692) / [#2218](https://github.com/alibaba/open-code-review/pull/2218) / [#2466](https://github.com/alibaba/open-code-review/pull/2466)）：通过 `ctx.inject(['commands'], ...)` 在宿主挂载 `@deepseek-ai/dsh-commands` 时自动注册 `/ocr-health`、`/ocr-preview`（及托管模式下的 `/ocr-review`、`/ocr-scan`），未挂载时零影响；工作目录优先调用 `ctx.workingDirectory.ensure(agent, signal)`，未挂载时回退至 `session.header.cwd` 或显式绝对 `repo`。
 
 ### 0.3.0-rc.5 兼容更新记录（2026-12-23，插件 0.1.9）
 

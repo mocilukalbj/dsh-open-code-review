@@ -1,3 +1,57 @@
+# Validation — 0.2.0
+
+Feature and upstream OCR upgrade on 2026-12-25: upgrades the pinned
+`@alibaba-group/open-code-review` dependency from **1.12.10** to **1.15.2**
+(all six cross-platform native optional packages locked), adds `ocr_health`,
+`ocr_scan`, `background_file`, `ocrHome`, `OTEL_METRICS_EXPORTER=none`,
+expanded `ocr_review` flags (`analysis`, `effort`, `plan`, `preview`, `resume`,
+token budgets, `provider`/`model`), partial-failure JSON report preservation
+on non-zero exit, optional `workingDirectory` session resolution, optional
+`@deepseek-ai/dsh-commands` slash commands (`/ocr-health`, `/ocr-preview`,
+and opt-in `/ocr-review`, `/ocr-scan`), and syncs the delegation skill with
+upstream `v1.15.2`. Admitted DSH hosts stay **0.3.0-rc.1**, **0.3.0-rc.2**,
+**0.3.0-rc.4**, and **0.3.0-rc.5**.
+
+## Compatibility findings
+
+- Upstream OCR `1.15.2` keeps delegation protocol `schema_version: "1"`,
+  existing `delegate preview` / `delegate rule` JSON fields, and the
+  `@alibaba-group/ocr-{darwin,linux,win32}-{arm64,x64}` native package layout.
+- Real sandboxed integration testing against OCR `1.15.2` confirmed that
+  workspace-mode `ocr review` (including `--preview`, introduced by upstream
+  workspace snapshots in `v1.14.13`) creates a temporary snapshot directory
+  under `/tmp/ocr-workspace-*`, which fails closed under DSH's `read-only`
+  sandbox policy (`[sandbox: file access denied under read-only mode]`).
+  `ocr_preview` / `/ocr-preview` (delegation mode), commit/range-scoped
+  `ocr_review --preview`, `ocr_scan --preview`, and `ocr_health` all execute
+  cleanly inside the `read-only` sandbox without escalation.
+- `@deepseek-ai/dsh-commands` and `@deepseek-ai/dsh-working-directory` are
+  published for all four admitted `0.3.0` host versions and declared as
+  optional peers. Slash commands register via `ctx.inject(['commands'], ...)`,
+  so profiles without `commands` continue to load cleanly.
+
+## Verification
+
+- Local Linux x86-64, Node v24.21.0, bundled `open-code-review v1.15.2 (e5fa828b)`.
+- Default host `0.3.0-rc.5` (`DSH_TEST_VERSION=0.3.0-rc.5`):
+  - `npm run check`: passed (manifest, 6 `lib/*.js` modules, skill, pinned OCR `1.15.2`, 4 verified DSH hosts).
+  - `npm test`: **29/29** unit tests passed (arguments/scope/scan/review flags, `workingDirectory` resolution + fallback, `OTEL_METRICS_EXPORTER=none`, `ocrHome`, `forwardEnv` denylist, redaction, `ocr_health`, partial-failure JSON preservation, slash command tokenization/parsers/handlers).
+  - `npm run test:integration`: **3/3** real Cordis Loader + DSH sandbox integration tests passed — covering minimal profiles without `commands`, profiles with real `@deepseek-ai/dsh-commands`, real `ocr_health` / `/ocr-health` (`v1.15.2`), `ocr_preview` with `background_file`, `/ocr-preview`, read-only sandbox denial of workspace `ocr_review --preview`, commit-scoped `ocr_review --preview` & `/ocr-review`, `ocr_scan --preview` & `/ocr-scan`, command/tool/skill disposal on plugin unload, and subprocess teardown quiescence.
+- `npm pack --dry-run --ignore-scripts`: **13** production files, **33.4 kB** packaged (**104.3 kB** unpacked).
+- Real end-to-end `dsh-tui` (`@deepseek-harness-tui/dsh-tui@0.21.4` on `dsh 0.3.0-rc.4`) verification in an isolated temporary profile (`dsh-tui-ocr-e2e`) installed from `dsh-open-code-review-0.2.0.tgz` with `--ignore-scripts`:
+  - `dsh --profile dsh-tui-ocr-e2e --dump-config` composed the `open-code-review` bundle cleanly; pnpm resolved `@alibaba-group/ocr-linux-x64@1.15.2` inside the profile.
+  - `/ocr-health` returned `Open Code Review v1.15.2 (bundled) is runnable` pointing to the profile's bundled binary.
+  - `/ocr-preview --commit HEAD` returned the deterministic commit preview (`1 reviewable / 1 total`, `src/auth.js (+4/-11)`).
+  - `/open-code-review` drove the live DSH model (`deepseek-v4.1-flash-1214`) to call `ocr_preview`, `ocr_rules` (applying `.opencodereview/rule.json`), read the commit diff and file context, report all seeded defects with line numbers, report material Behavior & Impact changes separately, output `coverage_rate: 100%`, and leave the repository unmodified.
+
+## Limits
+
+- Only `0.3.0-rc.5` (unit/integration suite) and `0.3.0-rc.4` (live `dsh-tui` end-to-end session) were exercised locally on Linux Node 24; the remaining admitted `0.3.0` hosts (`rc.1`, `rc.2`), macOS/Windows confinement, and Node 22 are left to the CI matrix.
+- Managed-mode live LLM review (`ocr_review` / `ocr_scan` against OCR's independent endpoint) was not exercised; the live model run verified default host-model delegation.
+- Nothing has been tagged or published to npm yet.
+
+---
+
 # Validation — 0.1.9
 
 Compatibility update on 2026-12-23 for DeepSeek Harness **0.3.0-rc.5**

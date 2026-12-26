@@ -9,13 +9,13 @@
 [![GitHub release](https://img.shields.io/github/v/tag/mocilukalbj/dsh-open-code-review?label=release)](https://github.com/mocilukalbj/dsh-open-code-review/releases)
 [![CI](https://img.shields.io/github/actions/workflow/status/mocilukalbj/dsh-open-code-review/test.yml?branch=main&label=CI)](https://github.com/mocilukalbj/dsh-open-code-review/actions)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-0.1.7%20%E2%86%92%200.2.2-6f42c1)](#兼容性)
+[![DSH](https://img.shields.io/static/v1?label=DSH&message=0.3.0-rc.1%20%E2%86%92%200.3.0-rc.5&color=6f42c1)](#兼容性)
 [![Node](https://img.shields.io/badge/Node-%E2%89%A522-339933?logo=node.js&logoColor=white)](#环境要求)
 
 **[English](README.md)** · 简体中文
 
 ```sh
-dsh plugin --profile web add dsh-open-code-review@0.1.9 --save-exact --ignore-scripts
+dsh plugin --profile web add dsh-open-code-review@0.2.0 --save-exact --ignore-scripts
 ```
 
 </div>
@@ -41,10 +41,10 @@ dsh plugin --profile web add dsh-open-code-review@0.1.9 --save-exact --ignore-sc
 - ✅ **无需额外 API Key** —— 默认模式直接复用当前 DSH 会话模型。
 - ✅ **确定性的审查范围** —— 未提交改动、`from..to` 分支区间或单个提交；规则请求支持 1–200 个路径。
 - ✅ **尊重项目规则** —— 按路径解析 OCR 的 `rule.json`，不靠提示词猜。
-- ✅ **原生工具 + 技能** —— `ocr_preview`、`ocr_rules` 和 `/open-code-review`。
+- ✅ **原生工具 + 技能** —— `ocr_preview`、`ocr_rules`、`ocr_health` 和 `/open-code-review`。
 - ✅ **默认沙箱化** —— 走 DSH 托管子进程；只有单次审批才能获得更宽权限，拒绝即失败关闭。
 - ✅ **干净的生命周期** —— 取消、超时、插件卸载都会停止并等待所属进程退出。
-- ✅ **版本固定、离线可用** —— 内置 OCR 1.12.10，审查期间不下载、不检查更新。
+- ✅ **版本固定、离线可用** —— 内置 OCR 1.15.2，审查期间不下载、不检查更新。
 - ✅ **四个已验证 0.3.0 内核** —— DSH 0.3.0-rc.1、rc.2、rc.4 与 rc.5，由加载真实 DSH 服务的集成测试覆盖。
 
 ## 工作原理
@@ -67,13 +67,13 @@ OCR 提供确定性的文件筛选和规则解析，Agent 负责审查。改动�
 **1. 安装**到实际使用的 profile：
 
 ```sh
-dsh plugin --profile web add dsh-open-code-review@0.1.9 --save-exact --ignore-scripts
+dsh plugin --profile web add dsh-open-code-review@0.2.0 --save-exact --ignore-scripts
 ```
 
 也可安装同版本的 GitHub Release 包：
 
 ```sh
-dsh plugin --profile web add https://github.com/mocilukalbj/dsh-open-code-review/releases/download/v0.1.9/dsh-open-code-review.tgz --ignore-scripts
+dsh plugin --profile web add https://github.com/mocilukalbj/dsh-open-code-review/releases/download/v0.2.0/dsh-open-code-review.tgz --ignore-scripts
 ```
 
 本地项目目录同样可以：
@@ -102,7 +102,7 @@ dsh plugin --profile web add /绝对路径/dsh-open-code-review --ignore-scripts
 - **DSH**：使用[兼容性表](#兼容性)中已验证的内核，其他版本需另行验证。
 - **Node.js 22+**、Git 2.41+，以及一个本地 Git 工作区。
 - **标准 DSH 服务**：`tools`、`skills`、`subprocess`、`sandboxPolicy`、`sandbox`。官方 base/web 配置已包含；自定义组合还需加入技能消费插件（`@deepseek-ai/dsh-tool-skill`），用于展示和调用技能。自 0.2.2-rc.1 起，工具 dispatch 由组合挂载的 executor（`@deepseek-ai/dsh-tool-executor-native`）承担，`dsh-base` 默认已挂载。
-- **OCR 随插件固定**：`@alibaba-group/open-code-review@1.12.10`。可选原生包覆盖 Linux、macOS、Windows 的 x64/arm64；请保留 npm/pnpm 的可选依赖。上游带 `postinstall`，但本插件直接调用原生二进制，无需该脚本，安装时使用 `--ignore-scripts`。审查期间不会下载或更新任何包。
+- **OCR 随插件固定**：`@alibaba-group/open-code-review@1.15.2`。可选原生包覆盖 Linux、macOS、Windows 的 x64/arm64；请保留 npm/pnpm 的可选依赖。上游带 `postinstall`，但本插件直接调用原生二进制，无需该脚本，安装时使用 `--ignore-scripts`。审查期间不会下载或更新任何包。
 
 ## 使用方式
 
@@ -114,23 +114,34 @@ dsh plugin --profile web add /绝对路径/dsh-open-code-review --ignore-scripts
 | 指定规则 | 传入 OCR 的 `rule` 文件，或使用仓库里的 `.opencodereview/rule.json` |
 | 审查并修复 | "审查并修复这些问题" —— 只有这时 Agent 才改代码 |
 
-`repo` 默认取**当前会话的工作目录**，不是 DSH 进程目录。无 Agent 的调用必须提供绝对路径。
+`repo` 默认取**当前会话的工作目录**，不是 DSH 进程目录。解析优先使用已挂载的 DSH
+`workingDirectory` 服务，回退到 `session.header.cwd`；无 Agent 的调用必须提供绝对路径。
 分支区间用 `from` + `to`（`to` 默认 `HEAD`）；`commit` 与 `from`/`to` 互斥。
 
 工具输出保留上游 JSON 字段，不把问题压缩成猜测的 schema。委托协议要求
 `schema_version: "1"`；无效 JSON、非零退出、取消调用和输出截断都按失败处理，
-绝不冒充"审查通过"。
+绝不冒充"审查通过"。例外是完整模式（非预览）`ocr_review`/`ocr_scan` 的部分失败：
+OCR 可能以非零码退出却仍写出完整 JSON 报告，此时报告会被保留并标记为失败（见下文），
+不会被丢弃，也不会当作通过。
 
 ## 工具与模式
 
 | 工具 | 默认 | 用途 |
 | --- | --- | --- |
+| `ocr_health` | 开启 | 检查内置或自定义 OCR 二进制能否运行并报告其版本。不调用模型、不测试凭据。 |
 | `ocr_preview` | 开启 | 工作区/分支/提交的文件筛选、排除原因和范围信息。不调用模型。 |
 | `ocr_rules` | 开启 | 为 1–200 个路径按内容分组返回规则。不调用模型。 |
-| `ocr_review` | 可选 | OCR 用自己配置的模型执行完整独立审查。 |
+| `ocr_review` | 可选 | OCR 用自己配置的模型执行完整独立审查，支持工作区、提交与分支区间模式。 |
+| `ocr_scan` | 可选 | 无需 Git diff 的整文件扫描，由 OCR 用自己配置的模型执行。 |
 | `ocr_llm_test` | 可选 | 检查 OCR 独立模型端点的连通性。 |
 
-默认只暴露两个确定性工具和审查技能；完整模式需显式设置 `enableManagedReview: true`。
+默认只暴露三个确定性工具和审查技能；完整模式需显式设置 `enableManagedReview: true`，会再增加其余三个工具。
+
+斜杠命令 `/ocr-health` 与 `/ocr-preview` 对应默认工具，`/ocr-review` 与 `/ocr-scan` 对应完整模式工具。宿主 profile 挂载 `@deepseek-ai/dsh-commands` 时四者会自动注册；未挂载时只是没有这些命令，工具照常可用。
+
+`ocr_preview`、`ocr_rules`、`ocr_review` 支持 `background_file` Markdown 背景文件（与内联 `background` 互斥；原始上限 1 MiB / 清洗后 8000 字符）。
+
+增强的 `ocr_review` 选项包括：`analysis`（附带行为与影响分析报告）、`effort`（`low`/`medium`/`high`）、`plan`、`resume`、`preview`（只看范围、不调模型）、token 预算（`max_tokens_budget`、`analysis_max_tokens_budget`）和单次调用的 `provider`/`model` 覆盖。部分运行失败时，OCR 可能以非零码退出却仍写出完整 JSON 报告；该报告会被保留并附带明确的 `failed` 元数据，绝不冒充审查通过。自 OCR 1.14.13+ 起，工作区模式的审查会快照工作区，因此在只读沙箱下需要单次扩权（`sandbox_permissions` + `justification`）。
 
 ## 兼容性
 
@@ -142,7 +153,7 @@ dsh plugin --profile web add /绝对路径/dsh-open-code-review --ignore-scripts
 | `0.3.0-rc.5` | ✅ 已验证 —— 真实 Linux 集成测试（默认锁文件内核，dispatch 经由原生根注册表）与真实 `0.3.0-rc.5` CLI 安装/卸载冒烟验证；CI 矩阵覆盖 macOS/Windows |
 | 其他版本 | 不在承诺范围内（`0.3.0-rc.1` 之前的 host 继续使用插件 `0.1.8` 或更早版本）。准入由 `engines.dsh` 决定，DSH 可能拒绝加载。 |
 
-插件 **0.1.3**（GitHub 草稿 Release，从未发布到 npm）加入了对 0.2.1-rc.5 的版本准入，**0.1.4** 加入 0.2.2-rc.1（该内核把工具 dispatch 拆给由组合挂载的 executor），**0.1.5** 新增支持 0.2.2-rc.3 与 0.2.2-rc.5，**0.1.6** 新增支持 0.3.0-rc.1（该内核由 `dsh-base` 挂载根注册表提供者替代 executor），**0.1.7** 新增支持 0.3.0-rc.2，**0.1.8** 新增支持 0.3.0-rc.4，**0.1.9** 新增支持 0.3.0-rc.5，并自此不再准入 0.3.0-rc.1 之前的 host（继续使用插件 0.1.8 或更早版本）。插件自身使用的 API 没有变化，且真实宿主 `dsh-base` 默认已挂载对应提供者，对用户暴露的工具照旧。逐版本 API 说明见 [UPGRADE.zh.md](UPGRADE.zh.md)，实际验证范围与边界见
+插件 **0.1.3**（GitHub 草稿 Release，从未发布到 npm）加入了对 0.2.1-rc.5 的版本准入，**0.1.4** 加入 0.2.2-rc.1（该内核把工具 dispatch 拆给由组合挂载的 executor），**0.1.5** 新增支持 0.2.2-rc.3 与 0.2.2-rc.5，**0.1.6** 新增支持 0.3.0-rc.1（该内核由 `dsh-base` 挂载根注册表提供者替代 executor），**0.1.7** 新增支持 0.3.0-rc.2，**0.1.8** 新增支持 0.3.0-rc.4，**0.1.9** 新增支持 0.3.0-rc.5，并自此不再准入 0.3.0-rc.1 之前的 host（继续使用插件 0.1.8 或更早版本）。插件自身使用的 API 没有变化，且真实宿主 `dsh-base` 默认已挂载对应提供者，对用户暴露的工具照旧。**0.2.0** 将内置 OCR 升级到 1.15.2，并新增 `ocr_health`、斜杠命令、`background_file` 支持和可选的 `ocr_scan`；上述已验证内核不变。逐版本 API 说明见 [UPGRADE.zh.md](UPGRADE.zh.md)，实际验证范围与边界见
 [VALIDATION.md](VALIDATION.md)。
 
 ## 安全与执行模型
@@ -153,7 +164,7 @@ dsh plugin --profile web add /绝对路径/dsh-open-code-review --ignore-scripts
 - **单次扩权**：传 `sandbox_permissions` 必须同时给 `justification`，并走宿主审批通道。
 - **进程归属**：取消、超时和插件卸载会终止并等待所属子进程（含后代）退出。
 - **不泄露环境密钥**：DSH 会清理凭据形态的环境变量；`forwardEnv` 只列变量**名称**，不存值；诊断信息会脱敏。
-- **无隐藏更新器**：直接调用 OCR 原生二进制，不启动 npm 启动器的后台更新检查。
+- **无隐藏更新器与遥测**：直接调用 OCR 原生二进制并设置 `OCR_NO_UPDATE=1`，不启动 npm 启动器的后台更新检查；`OTEL_METRICS_EXPORTER=none` 同时关闭 OCR 指标导出。
 - **本机执行**：这是本地 DSH 插件，不负责把二进制部署到远程容器。
 
 ## 配置
@@ -168,13 +179,15 @@ dsh plugin --profile web add /绝对路径/dsh-open-code-review --ignore-scripts
     reviewTimeoutMs: 900000
     maxOutputBytes: 8388608
     ocrPath: ''
+    ocrHome: ''
     forwardEnv: []
 ```
 
 | 配置项 | 说明 |
 | --- | --- |
-| `enableManagedReview` | 是否提供 `ocr_review` / `ocr_llm_test`，默认关闭。 |
+| `enableManagedReview` | 是否提供 `ocr_review`、`ocr_scan`、`ocr_llm_test`（挂载 `@deepseek-ai/dsh-commands` 时同时提供 `/ocr-review` 与 `/ocr-scan`），默认关闭。 |
 | `ocrPath` | 可选的 OCR **原生可执行文件绝对路径**，不能是 shell 命令、JS 文件或 `.cmd`；留空使用包内固定版本。自定义版本需支持委托 JSON schema 1。 |
+| `ocrHome` | 可选的 OCR 持久化 CLI 存储绝对目录（`OCR_HOME`，OCR 1.14.5+ 支持）；留空使用 OCR 默认位置。 |
 | `delegateTimeoutMs` | 委托命令超时，1,000–300,000 ms，默认 60,000。 |
 | `reviewTimeoutMs` | 完整审查超时，1,000–3,600,000 ms，默认 900,000。 |
 | `maxOutputBytes` | 输出上限，4 KiB–64 MiB，默认 8 MiB；超限明确报错。 |

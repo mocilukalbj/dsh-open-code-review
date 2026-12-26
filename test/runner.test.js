@@ -1,12 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import path from 'node:path';
+import { tmpdir } from 'node:os';
 import { createRunner, redact } from '../lib/runner.js';
 
 function fixture(options = {}) {
   const events = [];
   const caller = new AbortController();
   const lifetime = new AbortController();
-  const config = { ocrPath: process.execPath, maxOutputBytes: 4096, forwardEnv: [] };
+  const config = {
+    ocrPath: process.execPath,
+    ocrHome: options.ocrHome || '',
+    maxOutputBytes: 4096,
+    forwardEnv: options.forwardEnv || [],
+  };
   let spec;
   const ctx = {
     sandboxPolicy: { resolve: () => ({ mode: options.mode || 'read-only', workspaceRoot: '/repo' }) },
@@ -31,17 +38,39 @@ function fixture(options = {}) {
     } },
   };
   return { events, caller, lifetime, config, ctx, getSpec: () => spec,
-    run: (args = {}, timeout = 60000) => createRunner(ctx, config, lifetime.signal)(['delegate', 'preview'], '/repo', { signal: caller.signal, name: 'ocr_preview', callId: 'test' }, args, timeout) };
+    run: (args = {}, timeout = 60000, runOptions = {}) => createRunner(ctx, config, lifetime.signal)(['delegate', 'preview'], '/repo', { signal: caller.signal, name: 'ocr_preview', callId: 'test' }, args, timeout, runOptions) };
 }
 
-test('uses the host sandbox and scrubbed subprocess seam, then joins processes', async () => {
-  const f = fixture();
+test('uses the host sandbox and scrubbed subprocess seam, disables telemetry, then joins processes', async () => {
+  const ocrHome = path.join(tmpdir(), 'ocr-home');
+  const f = fixture({ ocrHome });
   await f.run();
   assert.deepEqual(f.events, ['confine', 'spawn', 'terminate', 'wait']);
   assert.equal(f.getSpec().argv[0], 'sandbox-runner');
   assert.equal(f.getSpec().env.OCR_NO_UPDATE, '1');
+  assert.equal(f.getSpec().env.OTEL_METRICS_EXPORTER, 'none');
+  assert.equal(f.getSpec().env.OCR_HOME, ocrHome);
   assert.equal(f.getSpec().env.DEEPSEEK_API_KEY, undefined);
   assert.equal(f.getSpec().stdio.stdin, 'ignore');
+});
+
+test('rejects relative ocrHome path and loader-injection forwardEnv entries before spawn', async () => {
+  const f = fixture({ ocrHome: 'relative/ocr-home' });
+  await assert.rejects(f.run(), /ocrHome must be an absolute/);
+  assert.ok(!f.events.includes('spawn'));
+
+  for (const key of ['LD_PRELOAD', 'NODE_OPTIONS', 'DYLD_INSERT_LIBRARIES']) {
+    const blocked = fixture({ forwardEnv: [key] });
+    await assert.rejects(blocked.run(), /Unsupported forwardEnv/);
+    assert.ok(!blocked.events.includes('spawn'));
+  }
+});
+
+test('handles omitted exec.signal without crashing', async () => {
+  const f = fixture();
+  const run = createRunner(f.ctx, f.config, f.lifetime.signal);
+  const out = await run(['delegate', 'preview'], '/repo', { name: 'ocr_preview', callId: 'no-signal' }, {}, 60000);
+  assert.equal(out, '{}');
 });
 
 test('sandbox refusal never falls back to unconfined execution', async () => {
@@ -57,14 +86,18 @@ test('escalation without host approval fails before spawn', async () => {
   await assert.rejects(f.run({ sandbox_permissions: 'danger-full-access' }));
 });
 
-test('nonzero exit with valid JSON is still an error', async () => {
-  const f = fixture({ exitCode: 1, stdout: '{"comments":[]}', stderr: 'provider failed' });
+test('nonzero exit with valid JSON is still an error by default, but structured under returnOutcome', async () => {
+  const f = fixture({ exitCode: 1, stdout: '{"comments":[]}', stderr: 'provider failed sk-secret123456' });
   await assert.rejects(f.run(), /provider failed/);
+  const outcome = await f.run({}, 60000, { returnOutcome: true });
+  assert.equal(outcome.exitCode, 1);
+  assert.equal(outcome.stdout, '{"comments":[]}');
+  assert.equal(outcome.stderr, 'provider failed [redacted]');
 });
 
-test('sandbox denial is identified and truncated JSON is never accepted', async () => {
-  await assert.rejects(fixture({ exitCode: 1, stderr: 'permission denied' }).run(), /sandbox: file access denied/);
-  await assert.rejects(fixture({ lossy: true }).run(), /exceeded/);
+test('sandbox denial and truncated JSON always throw even under returnOutcome', async () => {
+  await assert.rejects(fixture({ exitCode: 1, stderr: 'permission denied' }).run({}, 60000, { returnOutcome: true }), /sandbox: file access denied/);
+  await assert.rejects(fixture({ lossy: true }).run({}, 60000, { returnOutcome: true }), /exceeded/);
 });
 
 for (const reason of ['caller', 'lifetime']) {
@@ -85,5 +118,8 @@ test('deadline is surfaced as a failure', async () => {
 });
 
 test('diagnostic credential shapes are redacted', () => {
-  assert.equal(redact('Authorization: Bearer sk-secret123456 api_key=12345'), 'Authorization: [redacted] [redacted] api_key=[redacted]');
+  assert.equal(
+    redact('Authorization: Bearer sk-secret123456 api_key=12345 github_pat_1234567890abcdef secret=top'),
+    'Authorization: [redacted] [redacted] api_key=[redacted] [redacted] secret=[redacted]',
+  );
 });

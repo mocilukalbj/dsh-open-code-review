@@ -9,13 +9,13 @@ Alibaba Open Code Review selects the changed files and resolves the rules — yo
 [![GitHub release](https://img.shields.io/github/v/tag/mocilukalbj/dsh-open-code-review?label=release)](https://github.com/mocilukalbj/dsh-open-code-review/releases)
 [![CI](https://img.shields.io/github/actions/workflow/status/mocilukalbj/dsh-open-code-review/test.yml?branch=main&label=CI)](https://github.com/mocilukalbj/dsh-open-code-review/actions)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-0.1.7%20%E2%86%92%200.2.2-6f42c1)](#compatibility)
+[![DSH](https://img.shields.io/static/v1?label=DSH&message=0.3.0-rc.1%20%E2%86%92%200.3.0-rc.5&color=6f42c1)](#compatibility)
 [![Node](https://img.shields.io/badge/Node-%E2%89%A522-339933?logo=node.js&logoColor=white)](#requirements)
 
 English · **[简体中文](README.zh.md)**
 
 ```sh
-dsh plugin --profile web add dsh-open-code-review@0.1.9 --save-exact --ignore-scripts
+dsh plugin --profile web add dsh-open-code-review@0.2.0 --save-exact --ignore-scripts
 ```
 
 </div>
@@ -45,10 +45,10 @@ the endpoint you configure in OCR.
 - ✅ **No extra API key** — the default mode reuses your DSH session model.
 - ✅ **Deterministic scope** — uncommitted changes, `from..to` branch ranges, or one commit; rule requests accept 1–200 paths.
 - ✅ **Project rules, respected** — OCR resolves `rule.json` per path instead of guessing from a prompt.
-- ✅ **Native tools and a skill** — `ocr_preview`, `ocr_rules`, and `/open-code-review`.
+- ✅ **Native tools and a skill** — `ocr_preview`, `ocr_rules`, `ocr_health`, and `/open-code-review`.
 - ✅ **Sandboxed by design** — DSH managed subprocess; wider access only through per-call approval; any refusal fails closed.
 - ✅ **Clean lifecycle** — cancellation, timeout, and plugin unload stop and join the owned process range.
-- ✅ **Pinned and offline-safe** — OCR 1.12.10 ships with the plugin; no download or update check at review time.
+- ✅ **Pinned and offline-safe** — OCR 1.15.2 ships with the plugin; no download or update check at review time.
 - ✅ **Four verified 0.3.0 hosts** — DSH 0.3.0-rc.1, rc.2, rc.4 and rc.5, exercised by an integration suite that loads real DSH services.
 
 ## How it works
@@ -72,13 +72,13 @@ coverage checklist so nothing is silently skipped.
 **1. Install** into the profile you actually run:
 
 ```sh
-dsh plugin --profile web add dsh-open-code-review@0.1.9 --save-exact --ignore-scripts
+dsh plugin --profile web add dsh-open-code-review@0.2.0 --save-exact --ignore-scripts
 ```
 
 The matching GitHub Release tarball is an alternative:
 
 ```sh
-dsh plugin --profile web add https://github.com/mocilukalbj/dsh-open-code-review/releases/download/v0.1.9/dsh-open-code-review.tgz --ignore-scripts
+dsh plugin --profile web add https://github.com/mocilukalbj/dsh-open-code-review/releases/download/v0.2.0/dsh-open-code-review.tgz --ignore-scripts
 ```
 
 For a local checkout:
@@ -110,7 +110,7 @@ submission details are in [marketplace/README.md](marketplace/README.md).
 - **DSH**: one of the verified kernels in the [compatibility table](#compatibility). Other versions require verification.
 - **Node.js 22+**, Git 2.41+, and a local Git workspace.
 - **Standard DSH services**: `tools`, `skills`, `subprocess`, `sandboxPolicy`, `sandbox`. The shipped base/web profiles include them; custom compositions also need the skill consumer (`@deepseek-ai/dsh-tool-skill`) to advertise and invoke the skill. From 0.2.2-rc.1, tool dispatch runs through a composition-mounted executor (`@deepseek-ai/dsh-tool-executor-native`), which `dsh-base` provides by default.
-- **OCR is bundled**: `@alibaba-group/open-code-review@1.12.10` is pinned. Its optional native packages cover Linux, macOS and Windows on x64/arm64. Keep optional dependencies enabled. Upstream ships a `postinstall` script, but this adapter invokes the native binary directly and does not need it — install with `--ignore-scripts`. No package is downloaded or updated during a review.
+- **OCR is bundled**: `@alibaba-group/open-code-review@1.15.2` is pinned. Its optional native packages cover Linux, macOS and Windows on x64/arm64. Keep optional dependencies enabled. Upstream ships a `postinstall` script, but this adapter invokes the native binary directly and does not need it — install with `--ignore-scripts`. No package is downloaded or updated during a review.
 
 ## Usage
 
@@ -123,25 +123,50 @@ submission details are in [marketplace/README.md](marketplace/README.md).
 | Review and fix | "review and fix the findings" — only then the agent edits code |
 
 `repo` defaults to the **calling session's workspace**, not the harness process
-directory. Agentless callers must supply an absolute repository path. Range uses
-`from` plus `to` (default `HEAD`); `commit` is mutually exclusive with `from`/`to`.
+directory. Resolution prefers the DSH `workingDirectory` service when mounted and
+falls back to `session.header.cwd`; agentless callers must supply an absolute
+repository path. Range uses `from` plus `to` (default `HEAD`); `commit` is
+mutually exclusive with `from`/`to`.
 
 Outputs keep the upstream JSON fields rather than flattening findings into a
 guessed schema. Delegation requires `schema_version: "1"`. Invalid JSON, nonzero
 exits, cancelled calls and truncated output are errors — never a "clean review"
-result.
+result. The exception is a managed (non-preview) `ocr_review`/`ocr_scan` partial
+failure: OCR may exit non-zero yet still write a complete JSON report, which is
+preserved and marked failed (see below) rather than discarded or treated as clean.
 
 ## Tools and modes
 
 | Tool | Default | Function |
 | --- | --- | --- |
+| `ocr_health` | Enabled | Check that the bundled or configured OCR binary is runnable and report its version. No model call, no credential test. |
 | `ocr_preview` | Enabled | Workspace/range/commit file selection, exclusions, and scope metadata. No model call. |
 | `ocr_rules` | Enabled | Rules for 1–200 paths, grouped by content. No model call. |
-| `ocr_review` | Opt-in | Full independent OCR review using OCR's separately configured model. |
+| `ocr_review` | Opt-in | Full independent OCR review using OCR's separately configured model. Supports workspace, commit, and range modes. |
+| `ocr_scan` | Opt-in | Full-file OCR scan without a Git diff, using OCR's separately configured model. |
 | `ocr_llm_test` | Opt-in | Check connectivity to that separately configured model endpoint. |
 
-The default mode exposes only the two deterministic tools and the review skill.
-Managed mode adds the other two and is off unless `enableManagedReview: true`.
+The default mode exposes the three deterministic tools and the review skill.
+Managed mode adds the other three and is off unless `enableManagedReview: true`.
+
+Slash commands `/ocr-health` and `/ocr-preview` mirror the default tools, and
+`/ocr-review` and `/ocr-scan` mirror the managed ones. All four are registered
+automatically when the host profile mounts `@deepseek-ai/dsh-commands`; without
+it they are simply absent and the tools remain available.
+
+`ocr_preview`, `ocr_rules`, and `ocr_review` accept a `background_file` Markdown
+context file (mutually exclusive with inline `background`; max 1 MiB raw / 8000
+chars sanitized).
+
+Enhanced `ocr_review` options: `analysis` (Behavior & Impact report alongside
+findings), `effort` (`low`/`medium`/`high`), `plan`, `resume`, `preview` (scope
+only, no model call), token budgets (`max_tokens_budget`,
+`analysis_max_tokens_budget`), and per-run `provider`/`model` overrides. On
+partial operational failure OCR may exit non-zero while still writing a complete
+JSON report; that report is preserved with explicit `failed` metadata — never
+treated as a clean pass. Since OCR 1.14.13+, workspace-mode reviews snapshot the
+workspace, so under a read-only sandbox they need a per-call escalation
+(`sandbox_permissions` with `justification`).
 
 ## Compatibility
 
@@ -159,7 +184,7 @@ dispatch into an executor mounted by the composition), and **0.1.5** adds
 0.2.2-rc.3 and 0.2.2-rc.5, while **0.1.6** adds 0.3.0-rc.1 (where `dsh-base`
 mounts the native root registry instead of the executor), **0.1.7** adds 0.3.0-rc.2 and **0.1.8** adds 0.3.0-rc.4, and **0.1.9** adds 0.3.0-rc.5 while dropping
 admission for pre-0.3.0 hosts (those hosts stay on plugin 0.1.8). The plugin's own API usage is unchanged and `dsh-base`
-already mounts that provider, so the tools stay exactly as exposed before. See
+already mounts that provider, so the tools stay exactly as exposed before. **0.2.0** bumps the bundled OCR to 1.15.2 and adds `ocr_health`, slash commands, `background_file` support, and opt-in `ocr_scan`; the verified hosts above are unchanged. See
 [UPGRADE.zh.md](UPGRADE.zh.md) for the per-version API notes and
 [VALIDATION.md](VALIDATION.md) for exactly what has run and its limits.
 
@@ -172,7 +197,7 @@ per-session file sandbox:
 - **Per-call escalation.** Supplying `sandbox_permissions` requires a matching `justification` and routes through the host approval channel.
 - **Owned processes.** Cancellation, timeout and plugin unload terminate and join the subprocess range, including descendants.
 - **No ambient secrets.** DSH credential-shaped environment variables are scrubbed; `forwardEnv` lists explicit names only, never values. Diagnostics redact credential shapes.
-- **No hidden updater.** The native OCR binary is invoked directly, so the npm launcher's background update checks never start.
+- **No hidden updater or telemetry.** The native OCR binary is invoked directly with `OCR_NO_UPDATE=1`, so the npm launcher's background update checks never start, and `OTEL_METRICS_EXPORTER=none` disables OCR metrics export.
 - **Local execution.** This is a local DSH plugin; deploying the binary to a remote container is out of scope.
 
 ## Configuration
@@ -188,13 +213,15 @@ plugin config form where the host supports it):
     reviewTimeoutMs: 900000
     maxOutputBytes: 8388608
     ocrPath: ''
+    ocrHome: ''
     forwardEnv: []
 ```
 
 | Setting | Purpose |
 | --- | --- |
-| `enableManagedReview` | Expose `ocr_review` and `ocr_llm_test`. Default `false`. |
+| `enableManagedReview` | Expose `ocr_review`, `ocr_scan`, and `ocr_llm_test` (plus `/ocr-review` and `/ocr-scan` when `@deepseek-ai/dsh-commands` is mounted). Default `false`. |
 | `ocrPath` | Optional absolute path to a **native OCR executable** — not a shell command, JS launcher, or `.cmd` shim. Empty uses the pinned bundled binary. Custom binaries must support delegation JSON schema 1. |
+| `ocrHome` | Optional absolute directory for OCR's persistent CLI storage (`OCR_HOME`; supported in OCR 1.14.5+). Empty keeps OCR's default location. |
 | `delegateTimeoutMs` | Deterministic command timeout, 1,000–300,000 ms. Default 60,000. |
 | `reviewTimeoutMs` | Managed review timeout, 1,000–3,600,000 ms. Default 900,000. |
 | `maxOutputBytes` | Output cap, 4 KiB–64 MiB. Default 8 MiB; exceeding it fails explicitly. |

@@ -1,7 +1,7 @@
 {
   "name": "dsh-open-code-review",
-  "version": "0.1.9",
-  "description": "Alibaba Open Code Review for DeepSeek Harness: native tools and a host-model review skill, with optional OCR-managed reviews.",
+  "version": "0.2.0",
+  "description": "Alibaba Open Code Review for DeepSeek Harness: native tools, slash commands, and a host-model review skill, with optional OCR-managed reviews and scans.",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -36,12 +36,12 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "test:integration": "node --test test/integration/*.test.js",
-    "check": "node --check lib/index.js && node --check lib/runner.js && node --check lib/arguments.js && node scripts/check-package.js",
+    "check": "node --check lib/index.js && node --check lib/runner.js && node --check lib/arguments.js && node --check lib/health.js && node --check lib/report.js && node --check lib/commands.js && node scripts/check-package.js",
     "pack:check": "npm pack --dry-run --ignore-scripts",
     "prepublishOnly": "npm run check && npm test && npm run test:integration"
   },
   "dependencies": {
-    "@alibaba-group/open-code-review": "1.12.10"
+    "@alibaba-group/open-code-review": "1.15.2"
   },
   "peerDependencies": {
     "@deepseek-ai/schemastery": "~3.18.4 || ~3.19.0 || ~3.20.0",
@@ -50,7 +50,9 @@
     "@deepseek-ai/dsh-skill": "0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.4 || 0.3.0-rc.5",
     "@deepseek-ai/dsh-subprocess": "0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.4 || 0.3.0-rc.5",
     "@deepseek-ai/dsh-sandbox": "0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.4 || 0.3.0-rc.5",
-    "@deepseek-ai/dsh-sandbox-policy": "0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.4 || 0.3.0-rc.5"
+    "@deepseek-ai/dsh-sandbox-policy": "0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.4 || 0.3.0-rc.5",
+    "@deepseek-ai/dsh-commands": "0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.4 || 0.3.0-rc.5",
+    "@deepseek-ai/dsh-working-directory": "0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.4 || 0.3.0-rc.5"
   },
   "peerDependenciesMeta": {
     "@deepseek-ai/schemastery": {
@@ -73,6 +75,12 @@
     },
     "@deepseek-ai/dsh-sandbox-policy": {
       "optional": true
+    },
+    "@deepseek-ai/dsh-commands": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-working-directory": {
+      "optional": true
     }
   },
   "devDependencies": {
@@ -82,6 +90,8 @@
     "@deepseek-ai/dsh-tools": "0.3.0-rc.5",
     "@deepseek-ai/dsh-tool-registry-native": "0.3.0-rc.5",
     "@deepseek-ai/dsh-skill": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-commands": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-working-directory": "0.3.0-rc.5",
     "@deepseek-ai/dsh-session-data-persisted": "0.3.0-rc.5",
     "@deepseek-ai/dsh-system-prompt": "0.3.0-rc.5",
     "@deepseek-ai/dsh-subprocess-local": "0.3.0-rc.5",
