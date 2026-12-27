@@ -4,14 +4,15 @@ import { existsSync, readFileSync, writeFileSync, unlinkSync } from 'node:fs';
 
 const version = process.argv[2];
 
-// Each selected 0.3.0 host pins its own Cordis / Schemastery / Loader line. Installing a
+// Each selected host pins its own Cordis / Schemastery / Loader line. Installing a
 // different Cordis than the selected `dsh-*` peers require would give the test two Context
-// instances. DSH 0.3.0 mounts tools through `dsh-tool-registry-native`.
+// instances. DSH 0.3.0 and 0.4.0 mount tools through `dsh-tool-registry-native`.
 const profiles = {
   '0.3.0-rc.1': { cordis: '4.2.0', schemastery: '3.20.0', loader: '1.2.0', executor: null, registryNative: '0.3.0-rc.1', sessionDataPersisted: '0.3.0-rc.1' },
   '0.3.0-rc.2': { cordis: '4.2.0', schemastery: '3.20.0', loader: '1.2.0', executor: null, registryNative: '0.3.0-rc.2', sessionDataPersisted: '0.3.0-rc.2' },
   '0.3.0-rc.5': { cordis: '4.2.1', schemastery: '3.20.1', loader: '1.2.1', executor: null, registryNative: '0.3.0-rc.5', sessionDataPersisted: '0.3.0-rc.5' },
   '0.3.0-rc.4': { cordis: '4.2.1', schemastery: '3.20.1', loader: '1.2.1', executor: null, registryNative: '0.3.0-rc.4', sessionDataPersisted: '0.3.0-rc.4' },
+  '0.4.0-rc.1': { cordis: '4.3.0', schemastery: '3.21.0', loader: '1.3.0', executor: null, registryNative: '0.4.0-rc.1', sessionDataPersisted: '0.4.0-rc.1' },
 };
 
 assert.ok(Object.hasOwn(profiles, version), 'Select a supported test host.');
