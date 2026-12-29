@@ -1,10 +1,10 @@
-# Validation — 0.2.1 main (DSH 0.4.0-rc.2)
+# Validation — 0.2.2
 
 Compatibility update on 2026-12-29 for DeepSeek Harness **0.4.0-rc.2**
 (npm `@deepseek-ai/dsh` `next` and `latest`), while keeping **0.3.0-rc.1**,
 **0.3.0-rc.2**, **0.3.0-rc.4**, **0.3.0-rc.5**, and **0.4.0-rc.1** as
 explicitly admitted hosts. OCR stays pinned at **1.15.2**. The plugin
-version stays **0.2.1** and is not republished in this change.
+version is **0.2.2**.
 `0.4.0-alpha.*` and `0.4.1-alpha.1` are not claimed. `lib/`, `skills/` and
 `cordis.patch.yml` are unchanged. The changes are the admitted-host list,
 development host line, lockfile, CI matrix and documentation.
@@ -48,17 +48,19 @@ development host line, lockfile, CI matrix and documentation.
 - `npm pack --dry-run --ignore-scripts`: **13** production files, **33.6 kB**
   packaged (**105.8 kB** unpacked).
 - Calling `evaluatePluginCompatibility()` from both the `0.4.0-rc.1` and
-  `0.4.0-rc.2` `dsh-app-boot` packages admits the updated 0.2.1 manifest on
+  `0.4.0-rc.2` `dsh-app-boot` packages admits the updated 0.2.2 manifest on
   all six declared runtimes and rejects `0.3.0-rc.3`, `0.4.0-alpha.1`,
   `0.4.0-alpha.3`, `0.4.1-alpha.1`, and `0.2.2-rc.5` with unmet
   `engines.dsh`. The published 0.2.1 manifest is rejected on `0.4.0-rc.2`.
 - Real `0.4.0-rc.2` CLI on Node v24.24.0 in an isolated `DSH_HOME`:
   - `dsh plugin --profile ocr-smoke add dsh-open-code-review@0.2.1` was
     rejected (`incompatible with dsh 0.4.0-rc.2`, nothing installed).
-  - `dsh plugin --profile ocr-smoke add <updated 0.2.1 tarball> --save-exact --ignore-scripts`
+  - `dsh plugin --profile ocr-smoke add <updated 0.2.2 tarball> --save-exact --ignore-scripts`
     installed the plugin; `--dump-config` composed the `open-code-review`
     bundle row; `dsh plugin --profile ocr-smoke remove dsh-open-code-review`
-    removed it.
+    removed it. The rc.2 admission smoke test originally ran against the
+    then-current 0.2.1 mainline tarball; this release only bumps the
+    package version.
 
 ## Limits
 
@@ -67,7 +69,11 @@ development host line, lockfile, CI matrix and documentation.
 - The four retained 0.3.0 hosts were not re-run locally in this update; they
   stay on the CI matrix.
 - Managed-mode live LLM review was not exercised.
-- This compatibility update has not been tagged or published to npm.
+- After the 0.2.2 version bump, Node v22.24.0 on Linux re-ran `npm run check`,
+  29/29 unit tests, and 3/3 integration tests on the default `0.4.0-rc.2`
+  host. `npm pack --ignore-scripts` produced `dsh-open-code-review@0.2.2`
+  (13 production files, 33.6 kB packed / 105.8 kB unpacked).
+- This 0.2.2 release has not been tagged or published to npm yet.
 
 ---
 
