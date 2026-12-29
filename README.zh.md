@@ -9,7 +9,7 @@
 [![GitHub release](https://img.shields.io/github/v/tag/mocilukalbj/dsh-open-code-review?label=release)](https://github.com/mocilukalbj/dsh-open-code-review/releases)
 [![CI](https://img.shields.io/github/actions/workflow/status/mocilukalbj/dsh-open-code-review/test.yml?branch=v0.2.1&label=CI)](https://github.com/mocilukalbj/dsh-open-code-review/actions)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![DSH](https://img.shields.io/static/v1?label=DSH&message=0.3.0-rc.1%20%E2%86%92%200.4.0-rc.1&color=6f42c1)](#兼容性)
+[![DSH](https://img.shields.io/static/v1?label=DSH&message=0.3.0-rc.1%20%E2%86%92%200.4.0-rc.2&color=6f42c1)](#兼容性)
 [![Node](https://img.shields.io/badge/Node-%E2%89%A522-339933?logo=node.js&logoColor=white)](#环境要求)
 
 **[English](README.md)** · 简体中文
@@ -45,7 +45,7 @@ dsh plugin --profile web add dsh-open-code-review@0.2.1 --save-exact --ignore-sc
 - ✅ **默认沙箱化** —— 走 DSH 托管子进程；只有单次审批才能获得更宽权限，拒绝即失败关闭。
 - ✅ **干净的生命周期** —— 取消、超时、插件卸载都会停止并等待所属进程退出。
 - ✅ **版本固定、离线可用** —— 内置 OCR 1.15.2，审查期间不下载、不检查更新。
-- ✅ **五个已验证内核** —— DSH 0.3.0-rc.1、rc.2、rc.4、rc.5 与 0.4.0-rc.1，由加载真实 DSH 服务的集成测试覆盖。
+- ✅ **六个已验证内核** —— DSH 0.3.0-rc.1、rc.2、rc.4、rc.5、0.4.0-rc.1 与 0.4.0-rc.2，由加载真实 DSH 服务的集成测试覆盖。
 
 ## 工作原理
 
@@ -151,10 +151,11 @@ OCR 可能以非零码退出却仍写出完整 JSON 报告，此时报告会被�
 | `0.3.0-rc.2` | ✅ 已验证 —— 真实 Linux 集成测试（上一默认锁文件内核，0.1.8 在辅助 checkout 中复验）；CI 矩阵覆盖 macOS/Windows |
 | `0.3.0-rc.4` | ✅ 已验证 —— 真实 Linux 集成测试（上一默认锁文件内核，0.1.9 在辅助 checkout 中复验）；CI 矩阵覆盖 macOS/Windows |
 | `0.3.0-rc.5` | ✅ 已验证 —— 真实 Linux 集成测试（上一默认锁文件内核，dispatch 经由原生根注册表）与真实 `0.3.0-rc.5` CLI 安装/卸载冒烟验证；CI 矩阵覆盖 macOS/Windows |
-| `0.4.0-rc.1` | ✅ 已验证 —— 真实 Linux 集成测试（默认锁文件内核，Cordis 4.3.0 / Schemastery 3.21.0 / Loader 1.3.0，dispatch 经由原生根注册表）；CI 矩阵覆盖 macOS/Windows |
+| `0.4.0-rc.1` | ✅ 已验证 —— 真实 Linux 集成测试（上一默认锁文件内核，Cordis 4.3.0 / Schemastery 3.21.0 / Loader 1.3.0，dispatch 经由原生根注册表）；CI 矩阵覆盖 macOS/Windows |
+| `0.4.0-rc.2` | ✅ 已验证 —— 真实 Linux 集成测试（默认锁文件内核，Cordis 4.3.0 / Schemastery 3.21.0 / Loader 1.3.0，dispatch 经由原生根注册表）；CI 矩阵覆盖 macOS/Windows |
 | 其他版本 | 不在承诺范围内（`0.3.0-rc.1` 之前的 host 继续使用插件 `0.1.8` 或更早版本；`0.4.0-alpha.*` 不准入）。准入由 `engines.dsh` 决定，DSH 可能拒绝加载。 |
 
-插件 **0.1.3**（GitHub 草稿 Release，从未发布到 npm）加入了对 0.2.1-rc.5 的版本准入，**0.1.4** 加入 0.2.2-rc.1（该内核把工具 dispatch 拆给由组合挂载的 executor），**0.1.5** 新增支持 0.2.2-rc.3 与 0.2.2-rc.5，**0.1.6** 新增支持 0.3.0-rc.1（该内核由 `dsh-base` 挂载根注册表提供者替代 executor），**0.1.7** 新增支持 0.3.0-rc.2，**0.1.8** 新增支持 0.3.0-rc.4，**0.1.9** 新增支持 0.3.0-rc.5，并自此不再准入 0.3.0-rc.1 之前的 host（继续使用插件 0.1.8 或更早版本）。插件自身使用的 API 没有变化，且真实宿主 `dsh-base` 默认已挂载对应提供者，对用户暴露的工具照旧。**0.2.0** 将内置 OCR 升级到 1.15.2，并新增 `ocr_health`、斜杠命令、`background_file` 支持和可选的 `ocr_scan`；上述已验证内核不变。**0.2.1** 新增准入 DSH `0.4.0-rc.1`，并保留四个已验证的 `0.3.0` 内核。逐版本 API 说明见 [UPGRADE.zh.md](UPGRADE.zh.md)，实际验证范围与边界见
+插件 **0.1.3**（GitHub 草稿 Release，从未发布到 npm）加入了对 0.2.1-rc.5 的版本准入，**0.1.4** 加入 0.2.2-rc.1（该内核把工具 dispatch 拆给由组合挂载的 executor），**0.1.5** 新增支持 0.2.2-rc.3 与 0.2.2-rc.5，**0.1.6** 新增支持 0.3.0-rc.1（该内核由 `dsh-base` 挂载根注册表提供者替代 executor），**0.1.7** 新增支持 0.3.0-rc.2，**0.1.8** 新增支持 0.3.0-rc.4，**0.1.9** 新增支持 0.3.0-rc.5，并自此不再准入 0.3.0-rc.1 之前的 host（继续使用插件 0.1.8 或更早版本）。插件自身使用的 API 没有变化，且真实宿主 `dsh-base` 默认已挂载对应提供者，对用户暴露的工具照旧。**0.2.0** 将内置 OCR 升级到 1.15.2，并新增 `ocr_health`、斜杠命令、`background_file` 支持和可选的 `ocr_scan`；上述已验证内核不变。**0.2.1** 新增准入 DSH `0.4.0-rc.1`，并保留四个已验证的 `0.3.0` 内核。当前 main 上的 **0.2.1** 同时准入 DSH `0.4.0-rc.2`。逐版本 API 说明见 [UPGRADE.zh.md](UPGRADE.zh.md)，实际验证范围与边界见
 [VALIDATION.md](VALIDATION.md)。
 
 ## 安全与执行模型

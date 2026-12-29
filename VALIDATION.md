@@ -1,3 +1,76 @@
+# Validation — 0.2.1 main (DSH 0.4.0-rc.2)
+
+Compatibility update on 2026-12-29 for DeepSeek Harness **0.4.0-rc.2**
+(npm `@deepseek-ai/dsh` `next` and `latest`), while keeping **0.3.0-rc.1**,
+**0.3.0-rc.2**, **0.3.0-rc.4**, **0.3.0-rc.5**, and **0.4.0-rc.1** as
+explicitly admitted hosts. OCR stays pinned at **1.15.2**. The plugin
+version stays **0.2.1** and is not republished in this change.
+`0.4.0-alpha.*` and `0.4.1-alpha.1` are not claimed. `lib/`, `skills/` and
+`cordis.patch.yml` are unchanged. The changes are the admitted-host list,
+development host line, lockfile, CI matrix and documentation.
+
+## Compatibility findings
+
+- npm metadata: `@deepseek-ai/dsh@0.4.0-rc.2` depends on Cordis `~4.3.0`,
+  Schemastery `~3.21.0`, and `@deepseek-ai/cordis-plugin-loader` `~1.3.0`.
+  The published plugin 0.2.1 exact `engines.dsh` list does not include
+  `0.4.0-rc.2`.
+- Both `0.4.0-rc.1` and `0.4.0-rc.2` declare DSH `engines.node` as
+  `^24.22.3 || >=26.13.1`. This plugin continues to declare Node `>=22` and
+  CI continues to run on Node 22.
+- The seven `@deepseek-ai/dsh-*` peer packages, plus the integration-suite
+  mounts `dsh-tool-registry-native`, `dsh-session-data-persisted`,
+  `dsh-system-prompt`, `dsh-subprocess-local` and `dsh-sandbox-local`, are
+  byte-identical between rc.1 and rc.2 except `package.json` version and
+  dependency pins. `dsh-base@0.4.0-rc.2` still mounts
+  `@deepseek-ai/dsh-tool-registry-native` and
+  `@deepseek-ai/dsh-session-data-persisted`.
+- Upstream rc.2 changes POSIX default mode for new text files created by
+  `write` / `apply_patch` / `ctx.fs.writeText` from `0600` to `0644`
+  (`writeBytes` stays `0600`). This plugin does not call those write APIs,
+  and the integration suite writes fixtures with Node `fs`, so the mode
+  change does not affect plugin runtime or tests. rc.1 → rc.2 does not
+  trigger storage v3 migration.
+
+## Verification
+
+- Local Linux x86-64. Default host `0.4.0-rc.2` via regenerated
+  `package-lock.json` and a fresh `npm ci --ignore-scripts`.
+- Node v22.24.0 and Node v24.24.0 both passed the default-host suite:
+  - `npm run check`: passed (manifest, 6 `lib/*.js` modules, skill, pinned OCR
+    `1.15.2`, 6 verified DSH hosts).
+  - `npm test`: **29/29** unit tests passed.
+  - `npm run test:integration`: **3/3** real Cordis Loader + DSH sandbox
+    integration tests passed under `DSH_TEST_VERSION=0.4.0-rc.2`.
+- A scratch checkout selected via `scripts/select-test-host.js` for
+  `0.4.0-rc.1` passed `npm run check`, 29/29 unit tests, and 3/3
+  integration tests on Node v22.24.0.
+- `npm pack --dry-run --ignore-scripts`: **13** production files, **33.6 kB**
+  packaged (**105.8 kB** unpacked).
+- Calling `evaluatePluginCompatibility()` from both the `0.4.0-rc.1` and
+  `0.4.0-rc.2` `dsh-app-boot` packages admits the updated 0.2.1 manifest on
+  all six declared runtimes and rejects `0.3.0-rc.3`, `0.4.0-alpha.1`,
+  `0.4.0-alpha.3`, `0.4.1-alpha.1`, and `0.2.2-rc.5` with unmet
+  `engines.dsh`. The published 0.2.1 manifest is rejected on `0.4.0-rc.2`.
+- Real `0.4.0-rc.2` CLI on Node v24.24.0 in an isolated `DSH_HOME`:
+  - `dsh plugin --profile ocr-smoke add dsh-open-code-review@0.2.1` was
+    rejected (`incompatible with dsh 0.4.0-rc.2`, nothing installed).
+  - `dsh plugin --profile ocr-smoke add <updated 0.2.1 tarball> --save-exact --ignore-scripts`
+    installed the plugin; `--dump-config` composed the `open-code-review`
+    bundle row; `dsh plugin --profile ocr-smoke remove dsh-open-code-review`
+    removed it.
+
+## Limits
+
+- Local verification is Linux only. macOS/Windows confinement stays on the CI
+  matrix.
+- The four retained 0.3.0 hosts were not re-run locally in this update; they
+  stay on the CI matrix.
+- Managed-mode live LLM review was not exercised.
+- This compatibility update has not been tagged or published to npm.
+
+---
+
 # Validation — 0.2.1
 
 Compatibility update on 2026-12-27 for DeepSeek Harness **0.4.0-rc.1**
