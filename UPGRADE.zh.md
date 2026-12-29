@@ -1,16 +1,16 @@
 # 更新、兼容与 DSH 接入维护说明
 
 适用项目：[`dsh-open-code-review`](https://github.com/mocilukalbj/dsh-open-code-review)。
-记录日期：2026-12-27。本说明区分**已经验证的行为**和**未来版本的适配方案**；不承诺未经测试的新版本兼容。
+记录日期：2026-12-29。本说明区分**已经验证的行为**和**未来版本的适配方案**；不承诺未经测试的新版本兼容。
 
 ## 1. 当前版本基线
 
 | 层 | 当前基线 | 更新关系 |
 | --- | --- | --- |
-| 本插件 | `0.2.1` | 在 `0.2.0` 能力集上新增 DSH `0.4.0-rc.1` 准入；发布后同版本 npm 包与 GitHub Release 均可作为更新来源。 |
+| 本插件 | `0.2.1` | 在 `0.2.0` 能力集上新增 DSH `0.4.0-rc.1` 准入；当前 main 另准入 `0.4.0-rc.2`，插件版本号未升。已发布的 npm `0.2.1` 仍止于 `0.4.0-rc.1`。 |
 | Open Code Review | `@alibaba-group/open-code-review@1.15.2` | 精确固定的运行依赖，随插件版本升级。 |
 | OCR 委托协议 | `schema_version: "1"` | `delegate preview` / `delegate rule` 的 JSON 契约。 |
-| DSH | `0.3.0-rc.1` / `0.3.0-rc.2` / `0.3.0-rc.4` / `0.3.0-rc.5` / `0.4.0-rc.1` | DSH 服务 peers（含可选的 `dsh-commands` 与 `dsh-working-directory`）明确声明五个已验证版本的 `||` 分支。默认开发内核为 `0.4.0-rc.1`（Cordis `4.3.0`、Schemastery `3.21.0`、Loader `1.3.0`）。插件 `0.1.9` 起不再准入 `0.3.0-rc.1` 之前的 host（`0.1.x`/`0.2.x`），继续使用插件 `0.1.8` 或更早版本。 |
+| DSH | `0.3.0-rc.1` / `0.3.0-rc.2` / `0.3.0-rc.4` / `0.3.0-rc.5` / `0.4.0-rc.1` / `0.4.0-rc.2` | DSH 服务 peers（含可选的 `dsh-commands` 与 `dsh-working-directory`）明确声明六个已验证版本的 `||` 分支。默认开发内核为 `0.4.0-rc.2`（Cordis `4.3.0`、Schemastery `3.21.0`、Loader `1.3.0`）。插件 `0.1.9` 起不再准入 `0.3.0-rc.1` 之前的 host（`0.1.x`/`0.2.x`），继续使用插件 `0.1.8` 或更早版本。 |
 | Node.js | 22+ | 已验证 Node 22（CI）与 Node 24（本机）；其他主版本仍需验证。 |
 | 接入方式 | 本地 Host Cordis bundle + 原生工具 + 可选 Slash Command + Skill | 使用当前会话模型完成默认审查。 |
 
@@ -61,7 +61,7 @@ CLI、桌面应用和系统服务可能使用不同的内核、`DSH_HOME` 或 pr
 
 ### 安装指定版本
 
-选择已经发布、兼容当前 DSH 的版本。本次 DSH `0.4.0-rc.1` 适配使用 **0.2.1**；以后升级时替换为实际目标版本。推荐通过 npm 包安装：
+选择已经发布、兼容当前 DSH 的版本。已发布的 **0.2.1** 适配 DSH `0.4.0-rc.1`；当前 main 上的 **0.2.1** 同时准入 `0.4.0-rc.2`。以后升级时替换为实际目标版本。推荐通过 npm 包安装：
 
 ```sh
 dsh plugin --profile web add dsh-open-code-review@0.2.1 --save-exact --ignore-scripts
@@ -134,7 +134,7 @@ dsh plugin --profile web add dsh-open-code-review@0.1.9 --save-exact --ignore-sc
 
 上游：[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)、[插件开发文档](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/index.md)。
 
-**先验证新内核，再更新日常环境。**当前 DSH 服务 peers 为 `0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.4 || 0.3.0-rc.5 || 0.4.0-rc.1`（插件 `0.1.9` 起不再准入此前的 `0.1.x`/`0.2.x` host，这些 host 继续使用插件 `0.1.8` 或更早版本）。`engines.dsh` 写得更宽不代表新内核已兼容：DSH 的插件准入检查会读取对应服务的 peer 声明。`optional` peer 也不代表可以忽略 Host 的版本准入检查。
+**先验证新内核，再更新日常环境。**当前 DSH 服务 peers 为 `0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.4 || 0.3.0-rc.5 || 0.4.0-rc.1 || 0.4.0-rc.2`（插件 `0.1.9` 起不再准入此前的 `0.1.x`/`0.2.x` host，这些 host 继续使用插件 `0.1.8` 或更早版本）。`engines.dsh` 写得更宽不代表新内核已兼容：DSH 的插件准入检查会读取对应服务的 peer 声明。`optional` peer 也不代表可以忽略 Host 的版本准入检查。
 
 | 接口边界 | 必须验证的契约 |
 | --- | --- |
@@ -156,7 +156,7 @@ dsh plugin --profile web add dsh-open-code-review@0.1.9 --save-exact --ignore-sc
 5. 按上表调整代码和必要的测试，再做完整 Host 启动、会话可见性、预览/规则、取消、超时、卸载、沙箱拒绝和旧版本回归验证。
 6. 只把实际验证过的组合写入兼容表并发布新插件。跨 DSH 大版本的破坏性适配，应保留旧版本可安装，而不是覆盖原 Release 资产。
 
-插件 `0.2.1` 已针对 DSH `0.4.0-rc.1` 适配，并保留 `0.3.0-rc.1` / `0.3.0-rc.2` / `0.3.0-rc.4` / `0.3.0-rc.5` 支持；自 `0.1.9` 起不再准入 `0.3.0-rc.1` 之前的 host（`0.1.7-rc.2` 至 `0.2.2-rc.5`，继续使用插件 `0.1.8` 或更早版本）。不承诺 `0.3.0` / `0.4.0` 线后续 rc、`0.4.0-alpha.*`、`0.2.3-alpha.*` 或 `0.3.0-alpha.*` 自动兼容（`engines.dsh` 精确列表不自动包含同线新 rc）。不要把 `allow-version`、强制安装或关闭沙箱当作兼容性修复；它们不能改变真实的接口契约。
+插件 `0.2.1` 已针对 DSH `0.4.0-rc.1` 适配，并保留 `0.3.0-rc.1` / `0.3.0-rc.2` / `0.3.0-rc.4` / `0.3.0-rc.5` 支持；当前 main 另准入 `0.4.0-rc.2`。自 `0.1.9` 起不再准入 `0.3.0-rc.1` 之前的 host（`0.1.7-rc.2` 至 `0.2.2-rc.5`，继续使用插件 `0.1.8` 或更早版本）。不承诺 `0.3.0` / `0.4.0` 线后续 rc、`0.4.0-alpha.*`、`0.2.3-alpha.*` 或 `0.3.0-alpha.*` 自动兼容（`engines.dsh` 精确列表不自动包含同线新 rc）。不要把 `allow-version`、强制安装或关闭沙箱当作兼容性修复；它们不能改变真实的接口契约。
 
 ### 0.2.0-rc.2 兼容更新记录（2026-09-30）
 
@@ -221,6 +221,13 @@ dsh plugin --profile web add dsh-open-code-review@0.1.9 --save-exact --ignore-sc
 - 插件实际使用的接口逐项对比 `0.3.0-rc.2` 与 `0.3.0-rc.4` 的 npm 包类型声明与实现：`defineTool` 选项（per-property `required: true`、输出 `render`、`isConcurrencySafe`）、`execute(args, exec)` 字段，沙箱 escalation 与 `confine` 结果字段，`subprocess.spawn` 的 spec 与 handle（`done`、`collected` 的 `lossy`、`terminate()`、`waitForExit()`），`ctx.skills.register()` 与 `source: 'bundled'`，`sandboxPolicy.resolve({ session })`，Schemastery `Schema` 均保持一致（五包的 `lib/`、`src/` 与类型声明逐文件一致，仅 `package.json` 的版本与依赖范围变化）；`0.3.0-rc.4` 的基础库为 Schemastery `~3.20.1`、Cordis `~4.2.1`、Loader `1.2.1`，较 `0.3.0-rc.2` 仅 patch 级提升。因此 `lib/`、`skills/`、`cordis.patch.yml` 未改，Cordis / Schemastery peer 范围 `~4.2.0` 与 `~3.20.0` 的 tilde 范围已覆盖 `4.2.1` / `3.20.1`，也不需要再放宽。
 - `0.1.8` 将 `engines.dsh`、五项 DSH peers 与 `scripts/select-test-host.js` 扩展至十一个版本，新增 `0.3.0-rc.4` 世代（基础库三件套升至 Cordis `4.2.1`、Schemastery `3.20.1`、Loader `1.2.1`，挂载依赖与 `0.3.0-rc.1` / `0.3.0-rc.2` 世代相同），默认开发依赖与 `package-lock.json` 升至 `0.3.0-rc.4`（OCR 仍固定为 `1.12.10`）；CI 矩阵扩展为十一个 DSH 内核 × Linux / macOS / Windows 的三十三种组合，`npm ci` 默认内核改为 `0.3.0-rc.4`。
 - 本地 Linux x64（Node `v24.24.0`）实测：`0.3.0-rc.4`（默认开发线，锁文件全新安装）与隔离目录中的 `0.3.0-rc.2` 均通过 `npm run check`、单元 20/20 与集成 3/3（真实沙箱子进程、打包的原生 OCR、错误结果语义、卸载时终止并 join 子进程）；在隔离 `DSH_HOME` 中用真实 `0.3.0-rc.4` CLI 安装打包产物、`--dump-config` 合成 bundle 行并卸载，行为与此前一致。范围与限制见 [VALIDATION.md](VALIDATION.md)。发布状态：本记录写入时 `0.1.8` 尚未发布到 npm/GitHub Release。
+
+### 0.4.0-rc.2 兼容更新记录（2026-12-29，插件 0.2.1 main）
+
+- DeepSeek Harness 于 2026-12-29 发布 `0.4.0-rc.2`（npm `@deepseek-ai/dsh` 的 `next` 与 `latest` 均为该版本）。`0.4.0-rc.1` 与 `0.4.0-rc.2` 的 `engines.node` 同为 `^24.22.3 || >=26.13.1`。本插件自身仍声明 Node `>=22`，CI 继续用 Node 22 跑插件测试。
+- 已发布插件 `0.2.1` 的 `engines.dsh` 与七项 `@deepseek-ai/dsh-*` peers 止于 `0.4.0-rc.1`，因此 `0.4.0-rc.2` 会拒绝加载。Cordis / Schemastery peers 已覆盖 `0.4.0-rc.2` 使用的 Cordis `~4.3.0`、Schemastery `~3.21.0`。
+- 逐包比对插件 peers 与集成测试挂载的 `@deepseek-ai/dsh-*` 包：`0.4.0-rc.1` 与 `0.4.0-rc.2` 的 tarball 除 `package.json` 的版本与依赖钉扎外其余文件一致。基础库仍为 Cordis `4.3.0`、Schemastery `3.21.0`、Loader `1.3.0`。上游 `0.4.0-rc.2` 的运行时差异是 POSIX 上 `write` / `apply_patch` / `ctx.fs.writeText` 新建文本文件默认权限改为 `0644`（`writeBytes` 仍为 `0600`）；本插件不调用这些写文件接口，集成测试也不依赖该权限，因此无需改 `lib/`、`skills/`、`cordis.patch.yml`。从 `0.4.0-rc.1` 升到 `0.4.0-rc.2` 不触发存储 v3 迁移。
+- 本次将 `engines.dsh`、七项 DSH peers 与 `scripts/select-test-host.js` 扩展至六个版本，新增 `0.4.0-rc.2` 世代（基础库三件套与 `0.4.0-rc.1` 相同）；默认开发依赖与 `package-lock.json` 升至 `0.4.0-rc.2`（OCR 仍固定为 `1.15.2`）；CI 矩阵扩展为六个 DSH 内核 × Linux / macOS / Windows 的十八种组合，`npm ci` 默认内核改为 `0.4.0-rc.2`。插件版本号保持 `0.2.1`，尚未重新发布。
 
 ### 0.4.0-rc.1 兼容更新记录（2026-12-27，插件 0.2.1）
 

@@ -9,7 +9,7 @@ Alibaba Open Code Review selects the changed files and resolves the rules — yo
 [![GitHub release](https://img.shields.io/github/v/tag/mocilukalbj/dsh-open-code-review?label=release)](https://github.com/mocilukalbj/dsh-open-code-review/releases)
 [![CI](https://img.shields.io/github/actions/workflow/status/mocilukalbj/dsh-open-code-review/test.yml?branch=v0.2.1&label=CI)](https://github.com/mocilukalbj/dsh-open-code-review/actions)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![DSH](https://img.shields.io/static/v1?label=DSH&message=0.3.0-rc.1%20%E2%86%92%200.4.0-rc.1&color=6f42c1)](#compatibility)
+[![DSH](https://img.shields.io/static/v1?label=DSH&message=0.3.0-rc.1%20%E2%86%92%200.4.0-rc.2&color=6f42c1)](#compatibility)
 [![Node](https://img.shields.io/badge/Node-%E2%89%A522-339933?logo=node.js&logoColor=white)](#requirements)
 
 English · **[简体中文](README.zh.md)**
@@ -49,7 +49,7 @@ the endpoint you configure in OCR.
 - ✅ **Sandboxed by design** — DSH managed subprocess; wider access only through per-call approval; any refusal fails closed.
 - ✅ **Clean lifecycle** — cancellation, timeout, and plugin unload stop and join the owned process range.
 - ✅ **Pinned and offline-safe** — OCR 1.15.2 ships with the plugin; no download or update check at review time.
-- ✅ **Five verified hosts** — DSH 0.3.0-rc.1, rc.2, rc.4, rc.5 and 0.4.0-rc.1, exercised by an integration suite that loads real DSH services.
+- ✅ **Six verified hosts** — DSH 0.3.0-rc.1, rc.2, rc.4, rc.5, 0.4.0-rc.1 and 0.4.0-rc.2, exercised by an integration suite that loads real DSH services.
 
 ## How it works
 
@@ -176,7 +176,8 @@ workspace, so under a read-only sandbox they need a per-call escalation
 | `0.3.0-rc.2` | ✅ Verified — real Linux integration tests (previous default lockfile host, re-run in an auxiliary checkout for 0.1.8); CI matrix covers macOS/Windows |
 | `0.3.0-rc.4` | ✅ Verified — real Linux integration tests (previous default lockfile host, re-run in an auxiliary checkout for 0.1.9); CI matrix covers macOS/Windows |
 | `0.3.0-rc.5` | ✅ Verified — real Linux integration tests (previous default lockfile host, dispatch through the native root registry) and real `0.3.0-rc.5` CLI install/removal smoke test; CI matrix covers macOS/Windows |
-| `0.4.0-rc.1` | ✅ Verified — real Linux integration tests (default lockfile host, Cordis 4.3.0 / Schemastery 3.21.0 / Loader 1.3.0, dispatch through the native root registry); CI matrix covers macOS/Windows |
+| `0.4.0-rc.1` | ✅ Verified — real Linux integration tests (previous default lockfile host, Cordis 4.3.0 / Schemastery 3.21.0 / Loader 1.3.0, dispatch through the native root registry); CI matrix covers macOS/Windows |
+| `0.4.0-rc.2` | ✅ Verified — real Linux integration tests (default lockfile host, Cordis 4.3.0 / Schemastery 3.21.0 / Loader 1.3.0, dispatch through the native root registry); CI matrix covers macOS/Windows |
 | anything else | Not claimed. Pre-0.3.0 hosts (`0.1.x`/`0.2.x`) stay on plugin 0.1.8 or earlier. `0.4.0-alpha.*` is not admitted. Check `engines.dsh`; DSH may refuse to load the bundle. |
 
 Plugin **0.1.3** (a GitHub Release draft that was never published to npm) added
@@ -185,7 +186,7 @@ dispatch into an executor mounted by the composition), and **0.1.5** adds
 0.2.2-rc.3 and 0.2.2-rc.5, while **0.1.6** adds 0.3.0-rc.1 (where `dsh-base`
 mounts the native root registry instead of the executor), **0.1.7** adds 0.3.0-rc.2 and **0.1.8** adds 0.3.0-rc.4, and **0.1.9** adds 0.3.0-rc.5 while dropping
 admission for pre-0.3.0 hosts (those hosts stay on plugin 0.1.8). The plugin's own API usage is unchanged and `dsh-base`
-already mounts that provider, so the tools stay exactly as exposed before. **0.2.0** bumps the bundled OCR to 1.15.2 and adds `ocr_health`, slash commands, `background_file` support, and opt-in `ocr_scan`; the verified hosts above are unchanged. **0.2.1** adds DSH `0.4.0-rc.1` while keeping the four verified `0.3.0` hosts. See
+already mounts that provider, so the tools stay exactly as exposed before. **0.2.0** bumps the bundled OCR to 1.15.2 and adds `ocr_health`, slash commands, `background_file` support, and opt-in `ocr_scan`; the verified hosts above are unchanged. **0.2.1** adds DSH `0.4.0-rc.1` while keeping the four verified `0.3.0` hosts. The current mainline of **0.2.1** also admits DSH `0.4.0-rc.2`. See
 [UPGRADE.zh.md](UPGRADE.zh.md) for the per-version API notes and
 [VALIDATION.md](VALIDATION.md) for exactly what has run and its limits.
 
