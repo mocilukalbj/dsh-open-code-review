@@ -6,10 +6,12 @@
   "main": "lib/index.js",
   "exports": {
     ".": "./lib/index.js",
+    "./client": "./client/client.js",
     "./package.json": "./package.json"
   },
   "files": [
     "lib",
+    "client",
     "skills",
     "cordis.patch.yml",
     "README.md",
@@ -20,7 +22,7 @@
   "license": "Apache-2.0",
   "engines": {
     "node": ">=22",
-    "dsh": "0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.4 || 0.3.0-rc.5 || 0.4.0-rc.1 || 0.4.0-rc.2"
+    "dsh": ">=0.3.0-rc.1 <0.3.1-0 || >=0.4.0-rc.1 <0.4.1-0"
   },
   "keywords": [
     "dsh-plugin",
@@ -31,12 +33,16 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
     }
   },
   "scripts": {
     "test": "node --test test/*.test.js",
     "test:integration": "node --test test/integration/*.test.js",
-    "check": "node --check lib/index.js && node --check lib/runner.js && node --check lib/arguments.js && node --check lib/health.js && node --check lib/report.js && node --check lib/commands.js && node scripts/check-package.js",
+    "build": "node scripts/build-client.js",
+    "check": "node --check lib/index.js && node --check lib/card.js && node --check lib/config-view.js && node --check lib/detect.js && node --check lib/runner.js && node --check lib/arguments.js && node --check lib/health.js && node --check lib/report.js && node --check lib/commands.js && node --check client-src/client.js && node --check client/client.js && node --check scripts/build-client.js && node --check scripts/hosts.js && node scripts/check-package.js",
     "pack:check": "npm pack --dry-run --ignore-scripts",
     "prepublishOnly": "npm run check && npm test && npm run test:integration"
   },
@@ -46,13 +52,14 @@
   "peerDependencies": {
     "@deepseek-ai/schemastery": "~3.18.4 || ~3.19.0 || ~3.20.0 || ~3.21.0",
     "@deepseek-ai/cordis": "~4.0.4 || ~4.1.0 || ~4.2.0 || ~4.3.0",
-    "@deepseek-ai/dsh-tools": "0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.4 || 0.3.0-rc.5 || 0.4.0-rc.1 || 0.4.0-rc.2",
-    "@deepseek-ai/dsh-skill": "0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.4 || 0.3.0-rc.5 || 0.4.0-rc.1 || 0.4.0-rc.2",
-    "@deepseek-ai/dsh-subprocess": "0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.4 || 0.3.0-rc.5 || 0.4.0-rc.1 || 0.4.0-rc.2",
-    "@deepseek-ai/dsh-sandbox": "0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.4 || 0.3.0-rc.5 || 0.4.0-rc.1 || 0.4.0-rc.2",
-    "@deepseek-ai/dsh-sandbox-policy": "0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.4 || 0.3.0-rc.5 || 0.4.0-rc.1 || 0.4.0-rc.2",
-    "@deepseek-ai/dsh-commands": "0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.4 || 0.3.0-rc.5 || 0.4.0-rc.1 || 0.4.0-rc.2",
-    "@deepseek-ai/dsh-working-directory": "0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.4 || 0.3.0-rc.5 || 0.4.0-rc.1 || 0.4.0-rc.2"
+    "@deepseek-ai/dsh-tools": ">=0.3.0-rc.1 <0.3.1-0 || >=0.4.0-rc.1 <0.4.1-0",
+    "@deepseek-ai/dsh-skill": ">=0.3.0-rc.1 <0.3.1-0 || >=0.4.0-rc.1 <0.4.1-0",
+    "@deepseek-ai/dsh-subprocess": ">=0.3.0-rc.1 <0.3.1-0 || >=0.4.0-rc.1 <0.4.1-0",
+    "@deepseek-ai/dsh-sandbox": ">=0.3.0-rc.1 <0.3.1-0 || >=0.4.0-rc.1 <0.4.1-0",
+    "@deepseek-ai/dsh-sandbox-policy": ">=0.3.0-rc.1 <0.3.1-0 || >=0.4.0-rc.1 <0.4.1-0",
+    "@deepseek-ai/dsh-commands": ">=0.3.0-rc.1 <0.3.1-0 || >=0.4.0-rc.1 <0.4.1-0",
+    "@deepseek-ai/dsh-working-directory": ">=0.3.0-rc.1 <0.3.1-0 || >=0.4.0-rc.1 <0.4.1-0",
+    "@deepseek-ai/dsh-typert-protocol": ">=0.3.0-rc.1 <0.3.1-0 || >=0.4.0-rc.1 <0.4.1-0"
   },
   "peerDependenciesMeta": {
     "@deepseek-ai/schemastery": {
@@ -81,6 +88,9 @@
     },
     "@deepseek-ai/dsh-working-directory": {
       "optional": true
+    },
+    "@deepseek-ai/dsh-typert-protocol": {
+      "optional": true
     }
   },
   "devDependencies": {
@@ -97,6 +107,7 @@
     "@deepseek-ai/dsh-subprocess-local": "0.4.0-rc.2",
     "@deepseek-ai/dsh-sandbox-local": "0.4.0-rc.2",
     "@deepseek-ai/dsh-sandbox-policy": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-typert-protocol": "0.4.0-rc.2",
     "js-yaml": "^4.1.0"
   },
   "repository": {

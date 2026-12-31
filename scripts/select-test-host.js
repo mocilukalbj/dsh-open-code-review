@@ -1,6 +1,7 @@
 // Select a host in a clean test checkout; never mix two generations of DSH peers.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, writeFileSync, unlinkSync } from 'node:fs';
+import { DEFAULT_HOST, VERIFIED_HOSTS, satisfiesAdmission } from './hosts.js';
 
 const version = process.argv[2];
 
@@ -16,14 +17,14 @@ const profiles = {
   '0.4.0-rc.2': { cordis: '4.3.0', schemastery: '3.21.0', loader: '1.3.0', executor: null, registryNative: '0.4.0-rc.2', sessionDataPersisted: '0.4.0-rc.2' },
 };
 
+assert.deepEqual(Object.keys(profiles).sort(), [...VERIFIED_HOSTS].sort(), 'Test profiles must cover exactly the verified hosts in scripts/hosts.js.');
 assert.ok(Object.hasOwn(profiles, version), 'Select a supported test host.');
 assert.ok(!existsSync('node_modules'), 'Select the host before installing test dependencies.');
 const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
-const declared = new Set(manifest.engines.dsh.split('||').map(host => host.trim()));
-assert.ok(declared.has(version), `engines.dsh does not admit the selected host ${version}.`);
+assert.ok(satisfiesAdmission(version), `Rolling admission does not admit the selected host ${version}.`);
 const profile = profiles[version];
 // The checked-in manifest is the default host; its mount devDependency is what the suite mounts.
-const defaultProfile = profiles[manifest.engines.dsh.split('||').pop().trim()];
+const defaultProfile = profiles[DEFAULT_HOST];
 const mountName = defaultProfile.registryNative ? '@deepseek-ai/dsh-tool-registry-native' : '@deepseek-ai/dsh-tool-executor-native';
 const mountVersion = defaultProfile.registryNative ?? defaultProfile.executor;
 if (mountVersion) assert.equal(manifest.devDependencies[mountName], mountVersion,

@@ -129,6 +129,8 @@ jobs:
       max-parallel: 6
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
+        # Verified hosts only (VERIFIED_HOSTS in scripts/hosts.js); the
+        # engines.dsh admission window is wider than this matrix.
         dsh: ['0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.4', '0.3.0-rc.5', '0.4.0-rc.1', '0.4.0-rc.2']
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15

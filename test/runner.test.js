@@ -123,3 +123,11 @@ test('diagnostic credential shapes are redacted', () => {
     'Authorization: [redacted] [redacted] api_key=[redacted] [redacted] secret=[redacted]',
   );
 });
+
+test('quoted and query credential shapes are redacted', () => {
+  const out = redact('{"api_key":"supersecretvalue"} GET /x?key=plainsecret&ok=1 api_key="quotedval"');
+  assert.ok(!out.includes('supersecretvalue'), out);
+  assert.ok(!out.includes('plainsecret'), out);
+  assert.ok(!out.includes('quotedval'), out);
+  assert.ok(out.includes('[redacted]'), out);
+});

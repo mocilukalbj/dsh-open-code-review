@@ -10,9 +10,9 @@
 | 本插件 | `0.2.2` | 在 `0.2.1` 能力集上新增 DSH `0.4.0-rc.2` 准入；发布后同版本 npm 包与 GitHub Release 均可作为更新来源。 |
 | Open Code Review | `@alibaba-group/open-code-review@1.15.2` | 精确固定的运行依赖，随插件版本升级。 |
 | OCR 委托协议 | `schema_version: "1"` | `delegate preview` / `delegate rule` 的 JSON 契约。 |
-| DSH | `0.3.0-rc.1` / `0.3.0-rc.2` / `0.3.0-rc.4` / `0.3.0-rc.5` / `0.4.0-rc.1` / `0.4.0-rc.2` | DSH 服务 peers（含可选的 `dsh-commands` 与 `dsh-working-directory`）明确声明六个已验证版本的 `||` 分支。默认开发内核为 `0.4.0-rc.2`（Cordis `4.3.0`、Schemastery `3.21.0`、Loader `1.3.0`）。插件 `0.1.9` 起不再准入 `0.3.0-rc.1` 之前的 host（`0.1.x`/`0.2.x`），继续使用插件 `0.1.8` 或更早版本。 |
+| DSH | `0.3.0-rc.1` / `0.3.0-rc.2` / `0.3.0-rc.4` / `0.3.0-rc.5` / `0.4.0-rc.1` / `0.4.0-rc.2` | DSH 服务 peers（含可选的 `dsh-commands`、`dsh-working-directory` 与仅供 Web 设置卡动态加载的 `dsh-typert-protocol`）声明滚动准入窗口 `>=0.3.0-rc.1 <0.3.1-0 || >=0.4.0-rc.1 <0.4.1-0`（单一数据源 `scripts/hosts.js`）；窗口内已验证内核仍为上列六个，窗口内未验证内核可加载但不作承诺，`0.4.0-alpha.*`、`0.4.1-alpha.1` 等 alpha 以及 `0.3.1`/`0.4.1`/`0.5.0` 线不准入。默认开发内核为 `0.4.0-rc.2`（Cordis `4.3.0`、Schemastery `3.21.0`、Loader `1.3.0`）。插件 `0.1.9` 起不再准入 `0.3.0-rc.1` 之前的 host（`0.1.x`/`0.2.x`），继续使用插件 `0.1.8` 或更早版本。 |
 | Node.js | 22+ | 已验证 Node 22（CI）与 Node 24（本机）；其他主版本仍需验证。 |
-| 接入方式 | 本地 Host Cordis bundle + 原生工具 + 可选 Slash Command + Skill | 使用当前会话模型完成默认审查。 |
+| 接入方式 | 本地 Host Cordis bundle + 原生工具 + 可选 Slash Command + Skill + Web 设置卡（可选，下一版） | 默认仍使用当前会话模型完成审查；设置卡只在用户确认后经宿主设置服务写入 `ocrPath` + `enableManagedReview`，重载后才暴露托管工具。 |
 
 Linux、macOS、Windows 的确定性测试已通过，见 [VALIDATION.md](VALIDATION.md)。完整 DSH CLI 安装、调用、卸载验证在 Linux 完成。独立 OCR 模型的在线连通性和审查质量不属于这些测试的验证范围。
 
@@ -33,12 +33,22 @@ profile/package.json 的 dsh.profile.bundles
 
 默认模式：OCR 提供健康检查、文件筛选和规则，DSH 当前 agent 读取代码并完成审查。可选的 `enableManagedReview` 才注册 `ocr_review`、`ocr_scan`、`ocr_llm_test` 以及 `/ocr-review`、`/ocr-scan`，使用 OCR 独立配置的模型。两种模式不能当成同一条执行流程。
 
-- `dsh.bundle` 负责安装和加载，单独声明 `dsh.client` 不够。本插件不依赖自定义浏览器界面。
+- `dsh.bundle` 负责安装和加载，单独声明 `dsh.client` 不够。Host 工具与 Skill 不依赖浏览器界面；Web profile 额外挂载设置卡时，浏览器端（`client/client.js`，由 `client-src/client.js` 构建）只负责检测与确认展示，持久化全部在 Host 端 `lib/card.js` 经设置服务完成，卡不可用不影响默认工具。
 - Host 服务通过 `peerDependencies` 使用运行中 DSH 的实现；`devDependencies` 供开发和独立测试使用。
 - 工具与 Skill 注册在 Host 层。Agent 的工具过滤、preset、Skill 消费插件仍会影响实际可见性；只看到安装记录不等于会话已经能调用。
 - `repo` 默认来自调用会话的工作目录，不是 DSH 服务进程的启动目录。
 - 沙箱、审批、取消、超时和卸载由当前 Host 接口协同处理。升级时不能只验证命令能运行，还要验证这些行为仍然成立。
 - DSH `0.2.2` 起，工具注册与工具派发分离：`ctx.tools` 只做注册表，实际执行由组合挂载的 **executor** 承担（`dsh-base` 在 `0.2.2` 线默认挂载 `@deepseek-ai/dsh-tool-executor-native`，在 `0.3.0` 线改为挂载根注册表提供者 `@deepseek-ai/dsh-tool-registry-native`，PTC executor 默认关闭）。本插件仍然只注册工具，不需要自己挂 executor 或根注册表；但独立测试组合必须显式挂载对应的派发提供者，否则派发不可用。
+
+### Web 设置卡与托管模式启用（下一版，未发布）
+
+- **构成。** 浏览器端 `client-src/client.js`（构建产物 `client/client.js`）注册到 `plugins.bundle.config` 槽位（key = 包名 `dsh-open-code-review`）；Host 端 `lib/card.js` 通过 `installCardRemote` 注册 Remote 服务（命名空间 `openCodeReview`，方法 `probe` / `validate` / `providerStatus` / `llmTest` / `apply` / `disable`）。两者均为可选：`lib/card.js` 经动态导入加载（缺少 `@deepseek-ai/dsh-typert-protocol` 时仅卡不可用），`lib/index.js` 对卡后端的安装整体 try/catch，宿主组合缺少设置或远程服务时，卡显示具名错误、保存被拒（提示手写 `cordis.patch.yml`），已注册的默认工具与 Skill 不受影响。
+- **检测优先级（`lib/detect.js` 的 `enumerateOcrCandidates`）。** 只做文件系统枚举、不启动进程：先按顺序搜索 `PATH` 目录，再搜索回退目录（`NPM_CONFIG_PREFIX`、`NVM_BIN`、`~/.nvm/versions/node/*/bin`、Homebrew 前缀 `/opt/homebrew`、`/usr/local`、`/home/linuxbrew/.linuxbrew`；Windows 上另有 `NPM_CONFIG_PREFIX` 与 `%APPDATA%\npm`），最后是显式 npm 全局布局（`@alibaba-group/ocr-<platform>-<arch>/bin/opencodereview[.exe]`）。`ocr` / `ocr.cmd` / `ocr.ps1` / `ocr.exe` 垫片只被跟随到其指向的原生二进制；候选按字面路径去重，卡端最多探测 8 个，每个候选的版本探测走沙箱化 runner。
+- **路径校验（`validateOcrPath`，探测、手动测试与保存三处共用）。** 必须是绝对、无 NUL、文件名恰好为 `opencodereview`（Windows 上不区分大小写地为 `opencodereview.exe`）、已存在的普通文件，POSIX 上须可执行。它比运行时 `packagedBinary` 的 `ocrPath` 分支更严：`.cmd` / `.bat` / `.ps1` / `.js` 垫片、裸 `ocr`、相对路径一律拒绝并给出原因。注意运行时优先级另算：保存后 `ocrPath` 非空即成为全部工具的 OCR（`ocr_health` 报 `custom`），留空则使用包内固定版本——检测本身不改变运行时。
+- **持久化与披露。** `apply` 经宿主设置服务 `settings.update('open-code-review', { ocrPath, enableManagedReview: true })` 写入 profile 的 patch 文件；`disable` 只写 `enableManagedReview: false`，保留 `ocrPath`。两个字段均为 volatile、运行时经 `liveConfigView` 实时读取：`ocrPath` 保存后立即影响全部工具的二进制选择，托管工具则只在插件加载时按 `enableManagedReview` 注册（斜杠命令与工具同用加载时快照，避免命令/工具不一致），因此两端都返回 `reloadRequired` / `restartRequired: true`，启用状态的变化必须重载/重启（必要时新建会话）才生效。卡端启用为两步确认，确认面板明示：托管工具运行时代码发往所配置 OCR 提供商端点、由提供商单独计费、不使用 DSH 凭据。`llmTest` 是独立的显式按钮，发出真实模型请求（同样单独计费）。
+- **不变的边界。** 卡端与 Host 端都不写 API 密钥、都不改写 `~/.opencodereview/config.json`；`providerStatus` 只读有效 OCR Home（`ocrHome` 有值时用它，否则 `~/.opencodereview`）下的 `config.json`，只返回提供商与模型名和配置文件路径，卡端再把路径缩为最后两段展示。配置提供商仍须用上游 OCR CLI 在插件之外完成。
+- **回退。** 卡端**禁用托管评审**或手写 `enableManagedReview: false` 只关托管模式（保留路径）；再把 `ocrPath` 清空为 `''` 才回到包内固定二进制。两种变更均需重载。手动等价写法与卡端写出的字段完全相同，只是落点在 profile 的 `cordis.patch.yml`。
+- **验证状态。** 单元与无头卡片测试已覆盖检测/校验/脱敏/确认后保存/禁用/冲突等行为（见各测试文件）；但真实 Web 网关端到端（挂载、检测、确认保存、重载后工具出现、禁用回退）与设置修订号冲突往返尚未在真实 `0.3.0`/`0.4.0` Web profile 上手工验证，发布前不得宣称已在真实宿主验证。已验证宿主名单仍只以 `scripts/hosts.js` 的 `VERIFIED_HOSTS` 六个为准，滚动窗口内其他内核只准入、不作验证宣称。
 
 参考：[DSH bundle 发布](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/publish.md)、[工具服务](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/tools/README.md)。链接跟随上游主分支，具体实现应与目标内核版本一起核对。
 
@@ -134,7 +144,7 @@ dsh plugin --profile web add dsh-open-code-review@0.1.9 --save-exact --ignore-sc
 
 上游：[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)、[插件开发文档](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/index.md)。
 
-**先验证新内核，再更新日常环境。**当前 DSH 服务 peers 为 `0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.4 || 0.3.0-rc.5 || 0.4.0-rc.1 || 0.4.0-rc.2`（插件 `0.1.9` 起不再准入此前的 `0.1.x`/`0.2.x` host，这些 host 继续使用插件 `0.1.8` 或更早版本）。`engines.dsh` 写得更宽不代表新内核已兼容：DSH 的插件准入检查会读取对应服务的 peer 声明。`optional` peer 也不代表可以忽略 Host 的版本准入检查。
+**先验证新内核，再更新日常环境。**当前 DSH 服务 peers 与 `engines.dsh` 同为滚动准入窗口 `>=0.3.0-rc.1 <0.3.1-0 || >=0.4.0-rc.1 <0.4.1-0`（插件 `0.1.9` 起不再准入 `0.3.0-rc.1` 之前的 host，这些 host 继续使用插件 `0.1.8` 或更早版本；窗口内已验证宿主仍只以 `scripts/hosts.js` 的六个名单为准）。窗口内未验证内核只准入、不作验证宣称；DSH 的插件准入检查会读取对应服务的 peer 声明，`optional` peer 也不代表可以忽略 Host 的版本准入检查。
 
 | 接口边界 | 必须验证的契约 |
 | --- | --- |
@@ -156,7 +166,7 @@ dsh plugin --profile web add dsh-open-code-review@0.1.9 --save-exact --ignore-sc
 5. 按上表调整代码和必要的测试，再做完整 Host 启动、会话可见性、预览/规则、取消、超时、卸载、沙箱拒绝和旧版本回归验证。
 6. 只把实际验证过的组合写入兼容表并发布新插件。跨 DSH 大版本的破坏性适配，应保留旧版本可安装，而不是覆盖原 Release 资产。
 
-插件 `0.2.2` 已针对 DSH `0.4.0-rc.2` 适配，并保留 `0.3.0-rc.1` / `0.3.0-rc.2` / `0.3.0-rc.4` / `0.3.0-rc.5` / `0.4.0-rc.1` 支持。自 `0.1.9` 起不再准入 `0.3.0-rc.1` 之前的 host（`0.1.7-rc.2` 至 `0.2.2-rc.5`，继续使用插件 `0.1.8` 或更早版本）。不承诺 `0.3.0` / `0.4.0` 线后续 rc、`0.4.0-alpha.*`、`0.2.3-alpha.*` 或 `0.3.0-alpha.*` 自动兼容（`engines.dsh` 精确列表不自动包含同线新 rc）。不要把 `allow-version`、强制安装或关闭沙箱当作兼容性修复；它们不能改变真实的接口契约。
+插件 `0.2.2` 已针对 DSH `0.4.0-rc.2` 适配，并保留 `0.3.0-rc.1` / `0.3.0-rc.2` / `0.3.0-rc.4` / `0.3.0-rc.5` / `0.4.0-rc.1` 支持。自 `0.1.9` 起不再准入 `0.3.0-rc.1` 之前的 host（`0.1.7-rc.2` 至 `0.2.2-rc.5`，继续使用插件 `0.1.8` 或更早版本）。窗口内的后续 rc 只准入、不作验证宣称；`0.4.0-alpha.*`、`0.2.3-alpha.*`、`0.3.0-alpha.*` 以及 `0.3.1`/`0.4.1`/`0.5.0` 线均不在准入窗口内。不要把 `allow-version`、强制安装或关闭沙箱当作兼容性修复；它们不能改变真实的接口契约。
 
 ### 0.2.0-rc.2 兼容更新记录（2026-09-30）
 
@@ -321,5 +331,9 @@ printf '%s' '<token>' | gh secret set NPM_TOKEN --repo mocilukalbj/dsh-open-code
 | 沙箱拒绝、审批不可用 | 文件位置、会话权限和 Host 的审批服务；通过正常审批解决，不改成无沙箱执行。 |
 | 切换 OCR 版本后行为没变 | 是否配置了 `ocrPath`；是否仍在旧 profile / 旧 agent；是否实际上只更新了全局 OCR。 |
 | latest URL 安装后版本没变 | 改用明确的 npm 版本或目标 Release 的带 tag URL，再核对实际安装版本和服务加载状态。 |
+| Web 设置卡不可用 / 保存被拒 | 宿主未挂载设置或远程（Web 网关）服务时卡会具名报错，默认委派不受影响；改用 `cordis.patch.yml` 手写 `ocrPath` + `enableManagedReview: true` 后重载。设置修订冲突时按卡片提示重新检测后重试。 |
+| 卡片检测不到全局 OCR / 显示提供商未配置 | 先全局安装 OCR 并用上游 CLI 配置提供商，再重新检测；手动路径须为原生 `opencodereview[.exe]` 绝对路径，Windows 上不要填 `ocr.cmd` / `ocr.ps1` 垫片本身（检测会跟随垫片找到原生二进制，直填垫片会被拒）。 |
+| 已启用托管模式但会话里没有 `ocr_review` / `ocr_scan` | 启用在重载/重启后才生效，托管工具只在加载时按 `enableManagedReview` 注册；重载并新建会话，再检查 preset 工具过滤与最终合成配置。 |
+| 想关掉托管模式并回到包内 OCR | 卡片点击**禁用托管评审**（只写 `enableManagedReview: false`，保留 `ocrPath`），或在 YAML 中设 `false`；同时把 `ocrPath` 清空为 `''` 才回到包内固定二进制。两种变更都需重载后生效。 |
 
 提交问题时提供插件/DSH/OCR/Node 版本、平台、安装来源、最小复现及经脱敏的错误。不要上传 API Key、登录 URL、Cookie、完整用户配置或私有代码。
