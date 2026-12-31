@@ -7,7 +7,7 @@
 
 | 层 | 当前基线 | 更新关系 |
 | --- | --- | --- |
-| 本插件 | `0.2.2` | 在 `0.2.1` 能力集上新增 DSH `0.4.0-rc.2` 准入；发布后同版本 npm 包与 GitHub Release 均可作为更新来源。 |
+| 本插件 | `0.2.3` | 滚动准入窗口（已验证六宿主不变）+ 可选 Web 设置卡（开关后检测全局 OCR 并启用托管，默认委派不变）；发布后同版本 npm 包与 GitHub Release 均可作为更新来源。 |
 | Open Code Review | `@alibaba-group/open-code-review@1.15.2` | 精确固定的运行依赖，随插件版本升级。 |
 | OCR 委托协议 | `schema_version: "1"` | `delegate preview` / `delegate rule` 的 JSON 契约。 |
 | DSH | `0.3.0-rc.1` / `0.3.0-rc.2` / `0.3.0-rc.4` / `0.3.0-rc.5` / `0.4.0-rc.1` / `0.4.0-rc.2` | DSH 服务 peers（含可选的 `dsh-commands`、`dsh-working-directory` 与仅供 Web 设置卡动态加载的 `dsh-typert-protocol`）声明滚动准入窗口 `>=0.3.0-rc.1 <0.3.1-0 || >=0.4.0-rc.1 <0.4.1-0`（单一数据源 `scripts/hosts.js`）；窗口内已验证内核仍为上列六个，窗口内未验证内核可加载但不作承诺，`0.4.0-alpha.*`、`0.4.1-alpha.1` 等 alpha 以及 `0.3.1`/`0.4.1`/`0.5.0` 线不准入。默认开发内核为 `0.4.0-rc.2`（Cordis `4.3.0`、Schemastery `3.21.0`、Loader `1.3.0`）。插件 `0.1.9` 起不再准入 `0.3.0-rc.1` 之前的 host（`0.1.x`/`0.2.x`），继续使用插件 `0.1.8` 或更早版本。 |
@@ -71,16 +71,16 @@ CLI、桌面应用和系统服务可能使用不同的内核、`DSH_HOME` 或 pr
 
 ### 安装指定版本
 
-选择已经发布、兼容当前 DSH 的版本。本次 DSH `0.4.0-rc.2` 适配使用 **0.2.2**；以后升级时替换为实际目标版本。推荐通过 npm 包安装：
+选择已经发布、兼容当前 DSH 的版本。本次滚动准入/Web 卡版本使用 **0.2.3**；以后升级时替换为实际目标版本。推荐通过 npm 包安装：
 
 ```sh
-dsh plugin --profile web add dsh-open-code-review@0.2.2 --save-exact --ignore-scripts
+dsh plugin --profile web add dsh-open-code-review@0.2.3 --save-exact --ignore-scripts
 ```
 
 也可从 [Releases](https://github.com/mocilukalbj/dsh-open-code-review/releases) 安装同版本的打包产物：
 
 ```sh
-dsh plugin --profile web add https://github.com/mocilukalbj/dsh-open-code-review/releases/download/v0.2.2/dsh-open-code-review.tgz --ignore-scripts
+dsh plugin --profile web add https://github.com/mocilukalbj/dsh-open-code-review/releases/download/v0.2.3/dsh-open-code-review.tgz --ignore-scripts
 ```
 
 手动使用 Release 升级时推荐带版本的 URL。`releases/latest/download/dsh-open-code-review.tgz` 便于首次安装和市场展示，但固定 URL 的缓存及解析行为不适合作为“这次一定更新了”的证据。安装后核对插件版本、OCR 依赖版本及运行状态。
@@ -166,7 +166,7 @@ dsh plugin --profile web add dsh-open-code-review@0.1.9 --save-exact --ignore-sc
 5. 按上表调整代码和必要的测试，再做完整 Host 启动、会话可见性、预览/规则、取消、超时、卸载、沙箱拒绝和旧版本回归验证。
 6. 只把实际验证过的组合写入兼容表并发布新插件。跨 DSH 大版本的破坏性适配，应保留旧版本可安装，而不是覆盖原 Release 资产。
 
-插件 `0.2.2` 已针对 DSH `0.4.0-rc.2` 适配，并保留 `0.3.0-rc.1` / `0.3.0-rc.2` / `0.3.0-rc.4` / `0.3.0-rc.5` / `0.4.0-rc.1` 支持。自 `0.1.9` 起不再准入 `0.3.0-rc.1` 之前的 host（`0.1.7-rc.2` 至 `0.2.2-rc.5`，继续使用插件 `0.1.8` 或更早版本）。窗口内的后续 rc 只准入、不作验证宣称；`0.4.0-alpha.*`、`0.2.3-alpha.*`、`0.3.0-alpha.*` 以及 `0.3.1`/`0.4.1`/`0.5.0` 线均不在准入窗口内。不要把 `allow-version`、强制安装或关闭沙箱当作兼容性修复；它们不能改变真实的接口契约。
+插件 `0.2.3` 采用滚动准入窗口，并保留 `0.3.0-rc.1` / `0.3.0-rc.2` / `0.3.0-rc.4` / `0.3.0-rc.5` / `0.4.0-rc.1` 支持。自 `0.1.9` 起不再准入 `0.3.0-rc.1` 之前的 host（`0.1.7-rc.2` 至 `0.2.2-rc.5`，继续使用插件 `0.1.8` 或更早版本）。窗口内的后续 rc 只准入、不作验证宣称；`0.4.0-alpha.*`、`0.2.3-alpha.*`、`0.3.0-alpha.*` 以及 `0.3.1`/`0.4.1`/`0.5.0` 线均不在准入窗口内。不要把 `allow-version`、强制安装或关闭沙箱当作兼容性修复；它们不能改变真实的接口契约。
 
 ### 0.2.0-rc.2 兼容更新记录（2026-09-30）
 

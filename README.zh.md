@@ -15,7 +15,7 @@
 **[English](README.md)** · 简体中文
 
 ```sh
-dsh plugin --profile web add dsh-open-code-review@0.2.2 --save-exact --ignore-scripts
+dsh plugin --profile web add dsh-open-code-review@0.2.3 --save-exact --ignore-scripts
 ```
 
 </div>
@@ -68,13 +68,13 @@ OCR 提供确定性的文件筛选和规则解析，Agent 负责审查。改动�
 **1. 安装**到实际使用的 profile：
 
 ```sh
-dsh plugin --profile web add dsh-open-code-review@0.2.2 --save-exact --ignore-scripts
+dsh plugin --profile web add dsh-open-code-review@0.2.3 --save-exact --ignore-scripts
 ```
 
 也可安装同版本的 GitHub Release 包：
 
 ```sh
-dsh plugin --profile web add https://github.com/mocilukalbj/dsh-open-code-review/releases/download/v0.2.2/dsh-open-code-review.tgz --ignore-scripts
+dsh plugin --profile web add https://github.com/mocilukalbj/dsh-open-code-review/releases/download/v0.2.3/dsh-open-code-review.tgz --ignore-scripts
 ```
 
 本地项目目录同样可以：
@@ -223,7 +223,7 @@ npm 全局布局。`ocr` / `ocr.cmd` / `ocr.ps1` / `ocr.exe` 只是路标，只�
 | `0.4.0-rc.2` | ✅ 已验证 —— 真实 Linux 集成测试（默认锁文件内核，Cordis 4.3.0 / Schemastery 3.21.0 / Loader 1.3.0，dispatch 经由原生根注册表）；CI 矩阵覆盖 macOS/Windows |
 | 窗口内其他内核 | 准入但未经验证，不作集成承诺，使用前请自行验证。窗口外版本（`0.3.0-rc.1` 之前的 host、`0.4.0-alpha.*` 及 `0.3.1`/`0.4.1`/`0.5.0` 线）被 `engines.dsh` 拒绝；`0.3.0-rc.1` 之前的 host 继续使用插件 `0.1.8` 或更早版本。 |
 
-插件 **0.1.3**（GitHub 草稿 Release，从未发布到 npm）加入了对 0.2.1-rc.5 的版本准入，**0.1.4** 加入 0.2.2-rc.1（该内核把工具 dispatch 拆给由组合挂载的 executor），**0.1.5** 新增支持 0.2.2-rc.3 与 0.2.2-rc.5，**0.1.6** 新增支持 0.3.0-rc.1（该内核由 `dsh-base` 挂载根注册表提供者替代 executor），**0.1.7** 新增支持 0.3.0-rc.2，**0.1.8** 新增支持 0.3.0-rc.4，**0.1.9** 新增支持 0.3.0-rc.5，并自此不再准入 0.3.0-rc.1 之前的 host（继续使用插件 0.1.8 或更早版本）。插件自身使用的 API 没有变化，且真实宿主 `dsh-base` 默认已挂载对应提供者，对用户暴露的工具照旧。**0.2.0** 将内置 OCR 升级到 1.15.2，并新增 `ocr_health`、斜杠命令、`background_file` 支持和可选的 `ocr_scan`；上述已验证内核不变。**0.2.1** 新增准入 DSH `0.4.0-rc.1`，并保留四个已验证的 `0.3.0` 内核。**0.2.2** 新增准入 DSH `0.4.0-rc.2`，并保留上述已验证内核。下一版将把 `engines.dsh` 从精确验证名单改为上述滚动准入窗口，已验证内核名单不变。逐版本 API 说明见 [UPGRADE.zh.md](UPGRADE.zh.md)，实际验证范围与边界见
+插件 **0.1.3**（GitHub 草稿 Release，从未发布到 npm）加入了对 0.2.1-rc.5 的版本准入，**0.1.4** 加入 0.2.2-rc.1（该内核把工具 dispatch 拆给由组合挂载的 executor），**0.1.5** 新增支持 0.2.2-rc.3 与 0.2.2-rc.5，**0.1.6** 新增支持 0.3.0-rc.1（该内核由 `dsh-base` 挂载根注册表提供者替代 executor），**0.1.7** 新增支持 0.3.0-rc.2，**0.1.8** 新增支持 0.3.0-rc.4，**0.1.9** 新增支持 0.3.0-rc.5，并自此不再准入 0.3.0-rc.1 之前的 host（继续使用插件 0.1.8 或更早版本）。插件自身使用的 API 没有变化，且真实宿主 `dsh-base` 默认已挂载对应提供者，对用户暴露的工具照旧。**0.2.0** 将内置 OCR 升级到 1.15.2，并新增 `ocr_health`、斜杠命令、`background_file` 支持和可选的 `ocr_scan`；上述已验证内核不变。**0.2.1** 新增准入 DSH `0.4.0-rc.1`，并保留四个已验证的 `0.3.0` 内核。**0.2.2** 新增准入 DSH `0.4.0-rc.2`，并保留上述已验证内核。**0.2.3** 将把 `engines.dsh` 从精确验证名单改为上述滚动准入窗口，已验证内核名单不变。逐版本 API 说明见 [UPGRADE.zh.md](UPGRADE.zh.md)，实际验证范围与边界见
 [VALIDATION.md](VALIDATION.md)。
 
 ## 安全与执行模型

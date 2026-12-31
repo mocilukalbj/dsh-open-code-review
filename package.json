@@ -1,6 +1,6 @@
 {
   "name": "dsh-open-code-review",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Alibaba Open Code Review for DeepSeek Harness: native tools, slash commands, and a host-model review skill, with optional OCR-managed reviews and scans.",
   "type": "module",
   "main": "lib/index.js",

@@ -1,3 +1,45 @@
+# Validation — 0.2.3
+
+Release on 2026-12-31. Changes since 0.2.2: rolling `engines.dsh` admission
+window (`>=0.3.0-rc.1 <0.3.1-0 || >=0.4.0-rc.1 <0.4.1-0`; verified hosts
+unchanged), environment OCR detection with an `ocr_health` hint, and an
+optional web settings card collapsed behind a Managed review switch. The
+card detects a globally installed OCR binary (or a manually entered path),
+shows read-only provider status, and persists only `ocrPath` +
+`enableManagedReview` through the host settings service — never API keys,
+never the OCR config file. Delegate mode remains the default. OCR stays
+pinned at **1.15.2**.
+
+## Results (this release)
+
+- Local Linux (Node v24.21.0): `npm run check` pass, 73/73 unit tests,
+  3/3 integration tests on the default `0.4.0-rc.2` host.
+  `npm pack --ignore-scripts` produced `dsh-open-code-review@0.2.3`
+  (17 production files, 59.9 kB packed / 195.5 kB unpacked).
+- GitHub Actions `Test plugin` on the pre-release commits: **18/18** matrix
+  legs pass (6 verified hosts × 3 OS), run 52912750655.
+- The rolling range was cross-checked against npm semver (16 boundary
+  cases; default and `includePrerelease` modes agree), and the real
+  `0.4.0-rc.2` host admitted the test tarball during daily-profile
+  installation with no incompatibility warning for this plugin.
+- Live daily-profile smoke on `0.4.0-rc.2` web (2026-12-31): the card
+  renders collapsed behind the switch, opening it runs detection; slot,
+  codec and service-key integration defects found during bring-up were
+  fixed and re-verified in the browser.
+
+## Limits
+
+- The full apply/disable round-trip against a configured real provider
+  (LLM connection test and a managed review run) has not been exercised
+  yet; detection is covered by fixtures and live not-found states.
+- macOS/Windows live-host behaviour beyond the CI matrix was not run; CI
+  covers check, unit, integration and pack on every leg.
+- This release is tagged and published through a GitHub Release right
+  after this commit; npm publication completes through the Publish
+  workflow (verify → 18-leg test → publish exact archive).
+
+---
+
 # Validation — 0.2.2
 
 Compatibility update on 2026-12-29 for DeepSeek Harness **0.4.0-rc.2**

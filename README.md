@@ -15,7 +15,7 @@ Alibaba Open Code Review selects the changed files and resolves the rules — yo
 English · **[简体中文](README.zh.md)**
 
 ```sh
-dsh plugin --profile web add dsh-open-code-review@0.2.2 --save-exact --ignore-scripts
+dsh plugin --profile web add dsh-open-code-review@0.2.3 --save-exact --ignore-scripts
 ```
 
 </div>
@@ -73,13 +73,13 @@ coverage checklist so nothing is silently skipped.
 **1. Install** into the profile you actually run:
 
 ```sh
-dsh plugin --profile web add dsh-open-code-review@0.2.2 --save-exact --ignore-scripts
+dsh plugin --profile web add dsh-open-code-review@0.2.3 --save-exact --ignore-scripts
 ```
 
 The matching GitHub Release tarball is an alternative:
 
 ```sh
-dsh plugin --profile web add https://github.com/mocilukalbj/dsh-open-code-review/releases/download/v0.2.2/dsh-open-code-review.tgz --ignore-scripts
+dsh plugin --profile web add https://github.com/mocilukalbj/dsh-open-code-review/releases/download/v0.2.3/dsh-open-code-review.tgz --ignore-scripts
 ```
 
 For a local checkout:
@@ -272,7 +272,7 @@ dispatch into an executor mounted by the composition), and **0.1.5** adds
 0.2.2-rc.3 and 0.2.2-rc.5, while **0.1.6** adds 0.3.0-rc.1 (where `dsh-base`
 mounts the native root registry instead of the executor), **0.1.7** adds 0.3.0-rc.2 and **0.1.8** adds 0.3.0-rc.4, and **0.1.9** adds 0.3.0-rc.5 while dropping
 admission for pre-0.3.0 hosts (those hosts stay on plugin 0.1.8). The plugin's own API usage is unchanged and `dsh-base`
-already mounts that provider, so the tools stay exactly as exposed before. **0.2.0** bumps the bundled OCR to 1.15.2 and adds `ocr_health`, slash commands, `background_file` support, and opt-in `ocr_scan`; the verified hosts above are unchanged. **0.2.1** adds DSH `0.4.0-rc.1` while keeping the four verified `0.3.0` hosts. **0.2.2** adds DSH `0.4.0-rc.2` while keeping those previously verified hosts. The next release switches `engines.dsh` from an exact verified-host list to the rolling admission window above; the verified-host list itself is unchanged. See
+already mounts that provider, so the tools stay exactly as exposed before. **0.2.0** bumps the bundled OCR to 1.15.2 and adds `ocr_health`, slash commands, `background_file` support, and opt-in `ocr_scan`; the verified hosts above are unchanged. **0.2.1** adds DSH `0.4.0-rc.1` while keeping the four verified `0.3.0` hosts. **0.2.2** adds DSH `0.4.0-rc.2` while keeping those previously verified hosts. **0.2.3** switches `engines.dsh` from an exact verified-host list to the rolling admission window above; the verified-host list itself is unchanged. See
 [UPGRADE.zh.md](UPGRADE.zh.md) for the per-version API notes and
 [VALIDATION.md](VALIDATION.md) for exactly what has run and its limits.
 
