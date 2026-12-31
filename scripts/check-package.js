@@ -37,7 +37,10 @@ assert.equal(manifest.engines.dsh, ADMISSION_RANGE, 'engines.dsh must equal the 
 assert.equal(new Set(VERIFIED_HOSTS).size, VERIFIED_HOSTS.length, 'VERIFIED_HOSTS lists a version twice.');
 for (const host of VERIFIED_HOSTS) assert.ok(satisfiesAdmission(host), `Verified host ${host} is outside the admission range.`);
 for (const host of ['0.2.2-rc.5', '0.4.0-alpha.1', '0.4.1-alpha.1', '0.5.0-rc.1']) assert.ok(!satisfiesAdmission(host), `Admission range must refuse ${host}.`);
-assert.equal(manifest.devDependencies['@deepseek-ai/dsh-tools'], DEFAULT_HOST, 'The default development host must be DEFAULT_HOST from scripts/hosts.js.');
+// The committed dev host is DEFAULT_HOST, but CI legs rewrite devDeps to the
+// selected host via select-test-host.js before running this check — so the
+// invariant that holds in both states is membership in VERIFIED_HOSTS.
+assert.ok(VERIFIED_HOSTS.includes(manifest.devDependencies['@deepseek-ai/dsh-tools']), 'The development host must be a verified host (DEFAULT_HOST as committed).');
 assert.ok(VERIFIED_HOSTS.includes(DEFAULT_HOST), 'DEFAULT_HOST must be a verified host.');
 for (const [name, range] of Object.entries(manifest.peerDependencies)) {
   if (name.startsWith('@deepseek-ai/dsh-')) assert.equal(range, manifest.engines.dsh, `${name} must expose the same admission range as engines.dsh.`);

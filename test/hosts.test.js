@@ -35,7 +35,10 @@ test('manifest exposes the admission range and the default verified host', () =>
   assert.equal(manifest.engines.dsh, ADMISSION_RANGE);
   assert.equal(new Set(VERIFIED_HOSTS).size, VERIFIED_HOSTS.length);
   assert.ok(VERIFIED_HOSTS.includes(DEFAULT_HOST));
-  assert.equal(manifest.devDependencies['@deepseek-ai/dsh-tools'], DEFAULT_HOST);
+  // Committed dev host is DEFAULT_HOST; CI legs rewrite it to the selected
+  // verified host before running tests, so assert membership either way.
+  assert.ok(VERIFIED_HOSTS.includes(manifest.devDependencies['@deepseek-ai/dsh-tools']));
+  assert.ok(satisfiesAdmission(manifest.devDependencies['@deepseek-ai/dsh-tools']));
   for (const [name, range] of Object.entries(manifest.peerDependencies)) {
     if (name.startsWith('@deepseek-ai/dsh-')) assert.equal(range, ADMISSION_RANGE, name);
   }
