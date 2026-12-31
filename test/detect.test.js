@@ -43,8 +43,10 @@ function writeShim(file, text) {
 test('finds a native binary directly in a PATH directory', t => {
   const root = tempRoot(t);
   const binDir = path.join(root, 'bin');
-  const fake = writeFakeBinary(path.join(binDir, 'opencodereview'));
-  const options = { env: { PATH: binDir }, platform: 'linux', arch: 'x64', homedir: emptyHome(root) };
+  const fake = writeFakeBinary(path.join(binDir, HOST_BIN));
+  // Host platform (not injected 'linux'): PATH splitting must match the
+  // tempdir path shape of the machine running the test (C:\... on Windows).
+  const options = { env: { PATH: binDir }, platform: process.platform, arch: process.arch, homedir: emptyHome(root) };
   assert.deepEqual(enumerateOcrCandidates(options), [fake]);
   assert.equal(findGlobalOcrPath(options), fake);
 });
@@ -141,7 +143,7 @@ test('returns empty when no global candidate exists', t => {
   const root = tempRoot(t);
   const emptyBin = path.join(root, 'empty-bin');
   fs.mkdirSync(emptyBin, { recursive: true });
-  const options = { env: { PATH: emptyBin }, platform: 'linux', arch: 'x64', homedir: emptyHome(root) };
+  const options = { env: { PATH: emptyBin }, platform: process.platform, arch: process.arch, homedir: emptyHome(root) };
   assert.deepEqual(enumerateOcrCandidates(options), []);
   assert.equal(findGlobalOcrPath(options), '');
 });
