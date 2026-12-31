@@ -13,6 +13,8 @@ const VERSION_OUTPUT = [
   '',
 ].join('\n');
 
+const HOST_BIN = process.platform === 'win32' ? 'opencodereview.exe' : 'opencodereview';
+
 function tempRoot(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ocr-detect-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -86,7 +88,8 @@ test('follows a PATH symlink to ocr.js to the native platform sibling', t => {
   fs.mkdirSync(binDir, { recursive: true });
   fs.symlinkSync(launcher, path.join(binDir, 'ocr'));
   const options = { env: { PATH: binDir }, platform: 'linux', arch: 'x64', homedir: emptyHome(root) };
-  assert.deepEqual(enumerateOcrCandidates(options), [native]);
+  // Symlink following resolves through realpath (/var -> /private/var on macOS).
+  assert.deepEqual(enumerateOcrCandidates(options), [fs.realpathSync(native)]);
 });
 
 test('.cmd/.bat/.ps1 and other non-native names are rejected as the final binary', t => {
@@ -120,9 +123,9 @@ test('validation rejects relative, NUL, empty, missing, directory and non-execut
   assert.equal(validateOcrPath(null).ok, false);
   assert.equal(validateOcrPath(42).ok, false);
   assert.match(validateOcrPath(`${root}\0/opencodereview`).reason, /NUL/);
-  assert.match(validateOcrPath(path.join(root, 'missing', 'opencodereview')).reason, /does not exist/);
+  assert.match(validateOcrPath(path.join(root, 'missing', HOST_BIN)).reason, /does not exist/);
 
-  const dirCandidate = path.join(root, 'dir', 'opencodereview');
+  const dirCandidate = path.join(root, 'dir', HOST_BIN);
   fs.mkdirSync(dirCandidate, { recursive: true });
   assert.match(validateOcrPath(dirCandidate).reason, /not a regular file/);
 

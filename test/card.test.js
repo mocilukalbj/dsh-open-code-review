@@ -23,7 +23,7 @@ import {
 } from '../lib/card.js';
 import { Config, inject } from '../lib/index.js';
 
-async function fakeBinary(t, segments = ['opencodereview']) {
+async function fakeBinary(t, segments = [process.platform === 'win32' ? 'opencodereview.exe' : 'opencodereview']) {
   const dir = await mkdtemp(path.join(tmpdir(), 'ocr-card-test-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const bin = path.join(dir, ...segments);
@@ -179,7 +179,7 @@ test('remote service registers all six methods and skips silently without reflec
 });
 
 test('probe confirms candidates through the sandboxed runner and reports current config', async t => {
-  const { bin } = await fakeBinary(t, ['node_modules', '@alibaba-group', 'ocr-linux-x64', 'bin', 'opencodereview']);
+  const { bin } = await fakeBinary(t, ['node_modules', '@alibaba-group', 'ocr-linux-x64', 'bin', process.platform === 'win32' ? 'opencodereview.exe' : 'opencodereview']);
   const { makeRunner, calls } = fakeRunnerFactory();
   const { svc } = await makeService(t, {
     config: { ocrPath: { get: () => '' }, enableManagedReview: { get: () => false }, delegateTimeoutMs: 60000 },
